@@ -1037,7 +1037,7 @@ A hudIcon(I)I 51
     :hi_keep
     return p0
 .end method
-A hudName(Lcom/daudio/app/dipo/e/v;)Ljava/lang/String; 44
+A hudName(Lcom/daudio/app/dipo/e/v;)Ljava/lang/String; 45
 .method private static hudName(Lcom/daudio/app/dipo/e/v;)Ljava/lang/String;
     .registers 4
 
@@ -1047,20 +1047,21 @@ A hudName(Lcom/daudio/app/dipo/e/v;)Ljava/lang/String; 44
 
     const/16 v1, 0x9
 
-    if-eq v0, v1, :hn_road
+    if-eq v0, v1, :hn_text
 
     const/16 v1, 0x33
 
-    if-eq v0, v1, :hn_road
+    if-eq v0, v1, :hn_text
 
     const/16 v1, 0x34
 
-    if-eq v0, v1, :hn_road
+    if-eq v0, v1, :hn_text
 
     const/16 v1, 0x35
 
-    if-eq v0, v1, :hn_road
+    if-ne v0, v1, :hn_road
 
+    :hn_text
     invoke-static {p0}, Lcom/daudio/app/dipo/e/v;->desc(Lcom/daudio/app/dipo/e/v;)Ljava/lang/String;
 
     move-result-object v1
@@ -2622,6 +2623,7 @@ R Lcom/daudio/app/dipo/e/u; sendHud(ILjava/lang/Integer;Lcom/daudio/app/dipo/e/c
 R Lcom/daudio/app/dipo/e/u; sendHudBlank()V
 R Lcom/daudio/app/dipo/e/u; sendHudDist(FI)V
 R Lcom/daudio/app/dipo/e/u; sendTrip(Lcom/daudio/app/dipo/e/c;)V
+R Lcom/daudio/app/dipo/e/v; DL:Ljava/lang/String;
 R Lcom/daudio/app/dipo/e/v; DO:I
 R Lcom/daudio/app/dipo/e/v; a(Lcom/daudio/app/dipo/e/v;)I
 R Lcom/daudio/app/dipo/e/v; b(Lcom/daudio/app/dipo/e/v;)I

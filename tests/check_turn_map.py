@@ -139,6 +139,42 @@ def added_method(text, signature):
     return lines
 
 
+def run_hudname(lines, mtype, instruction, road):
+    """Execute hudName's smali: a(v) returns mtype, desc(v) the instruction, e(v) the road."""
+    code = [l.strip() for l in lines[1:] if l.strip() and not l.strip().startswith(".")]
+    labels = {l: i for i, l in enumerate(code) if l.startswith(":")}
+    calls = {"->a(": mtype, "->desc(": instruction, "->e(": road}
+    regs, last, pc = {}, None, 0
+    for _ in range(200):
+        op = code[pc]
+        pc += 1
+        if op.startswith(":"):
+            continue
+        name, _, args = op.partition(" ")
+        a = [x.strip(" {}") for x in args.split(",")] if args else []
+        if name == "invoke-static":
+            last = next(v for k, v in calls.items() if k in op)
+        elif name == "invoke-virtual" and "Ljava/lang/String;->length()I" in op:
+            last = len(regs[a[0]])
+        elif name in ("move-result", "move-result-object"):
+            regs[a[0]] = last
+        elif name in ("const/4", "const/16"):
+            regs[a[0]] = int(a[1], 0)
+        elif name in ("if-eq", "if-ne"):
+            if (regs[a[0]] == regs[a[1]]) == (name == "if-eq"):
+                pc = labels[a[2]]
+        elif name in ("if-eqz", "if-nez"):
+            if (regs[a[0]] in (None, 0)) == (name == "if-eqz"):
+                pc = labels[a[1]]
+        elif name == "goto":
+            pc = labels[a[0]]
+        elif name == "return-object":
+            return regs[a[0]]
+        else:
+            raise ValueError("unmodelled instruction: " + op)
+    raise ValueError("no return")
+
+
 def main():
     text = DELTA.read_text(encoding="utf-8")
     m = re.search(r"^A aheadIcon\(IIII\)I (\d+)\n", text, re.M)
@@ -216,7 +252,10 @@ def main():
             print("FAIL hudName types %s, want %s"
                   % (sorted(hex(c) for c in consts), sorted(hex(c) for c in TEXT_TYPES)))
         for mtype, instruction, road, want in TEXT_VECTORS:
-            got = instruction if mtype in TEXT_TYPES and instruction else road
+            try:
+                got = run_hudname(hud, mtype, instruction, road)
+            except (ValueError, KeyError, IndexError, StopIteration) as e:
+                got = "error: %s" % e
             if got != want:
                 failed = True
                 print("FAIL text type %d (0x%02x) -> %r, want %r" % (mtype, mtype, got, want))
