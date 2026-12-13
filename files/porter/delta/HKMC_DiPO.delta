@@ -880,7 +880,7 @@ A aheadIcon(IIII)I 326
         0x30 -> :ic_sharpr
         0x31 -> :ic_slightl
         0x32 -> :ic_slightr
-        0x33 -> :ic_begin
+        0x33 -> :ic_ramp
         0x34 -> :ic_keepl
         0x35 -> :ic_keepr
     .end sparse-switch
@@ -1037,6 +1037,52 @@ A hudIcon(I)I 51
     :hi_keep
     return p0
 .end method
+A hudName(Lcom/daudio/app/dipo/e/v;)Ljava/lang/String; 45
+.method private static hudName(Lcom/daudio/app/dipo/e/v;)Ljava/lang/String;
+    .registers 4
+
+    invoke-static {p0}, Lcom/daudio/app/dipo/e/v;->a(Lcom/daudio/app/dipo/e/v;)I
+
+    move-result v0
+
+    const/16 v1, 0x9
+
+    if-eq v0, v1, :hn_text
+
+    const/16 v1, 0x33
+
+    if-eq v0, v1, :hn_text
+
+    const/16 v1, 0x34
+
+    if-eq v0, v1, :hn_text
+
+    const/16 v1, 0x35
+
+    if-ne v0, v1, :hn_road
+
+    :hn_text
+    invoke-static {p0}, Lcom/daudio/app/dipo/e/v;->desc(Lcom/daudio/app/dipo/e/v;)Ljava/lang/String;
+
+    move-result-object v1
+
+    if-eqz v1, :hn_road
+
+    invoke-virtual {v1}, Ljava/lang/String;->length()I
+
+    move-result v2
+
+    if-eqz v2, :hn_road
+
+    return-object v1
+
+    :hn_road
+    invoke-static {p0}, Lcom/daudio/app/dipo/e/v;->e(Lcom/daudio/app/dipo/e/v;)Ljava/lang/String;
+
+    move-result-object v0
+
+    return-object v0
+.end method
 A sendHud(ILjava/lang/Integer;Lcom/daudio/app/dipo/e/c;)V 286
 .method private sendHud(ILjava/lang/Integer;Lcom/daudio/app/dipo/e/c;)V
     .registers 16
@@ -1105,7 +1151,7 @@ A sendHud(ILjava/lang/Integer;Lcom/daudio/app/dipo/e/c;)V 286
 
     check-cast v4, Lcom/daudio/app/dipo/e/v;
 
-    invoke-static {v4}, Lcom/daudio/app/dipo/e/v;->e(Lcom/daudio/app/dipo/e/v;)Ljava/lang/String;
+    invoke-static {v4}, Lcom/daudio/app/dipo/e/u;->hudName(Lcom/daudio/app/dipo/e/v;)Ljava/lang/String;
 
     move-result-object v4
 
@@ -2253,6 +2299,14 @@ A f(Lcom/daudio/app/dipo/e/v;)I 7
 
     return v0
 .end method
+A desc(Lcom/daudio/app/dipo/e/v;)Ljava/lang/String; 7
+.method static synthetic desc(Lcom/daudio/app/dipo/e/v;)Ljava/lang/String;
+    .registers 2
+
+    iget-object v0, p0, Lcom/daudio/app/dipo/e/v;->DL:Ljava/lang/String;
+
+    return-object v0
+.end method
 E
 C Lcom/daudio/app/dipo/i/e;
 K jw()Z
@@ -2546,6 +2600,7 @@ R Lcom/daudio/app/dipo/e/u; clearLanes()V
 R Lcom/daudio/app/dipo/e/u; clearRoute()V
 R Lcom/daudio/app/dipo/e/u; flushLanes()V
 R Lcom/daudio/app/dipo/e/u; hudIcon(I)I
+R Lcom/daudio/app/dipo/e/u; hudName(Lcom/daudio/app/dipo/e/v;)Ljava/lang/String;
 R Lcom/daudio/app/dipo/e/u; laneIcon(I)I
 R Lcom/daudio/app/dipo/e/u; laneOne(Lcom/tcc/iap2/Iap2NotiMsg$Iap2ObjGroup;)[I
 R Lcom/daudio/app/dipo/e/u; mContext:Landroid/content/Context;
@@ -2568,11 +2623,13 @@ R Lcom/daudio/app/dipo/e/u; sendHud(ILjava/lang/Integer;Lcom/daudio/app/dipo/e/c
 R Lcom/daudio/app/dipo/e/u; sendHudBlank()V
 R Lcom/daudio/app/dipo/e/u; sendHudDist(FI)V
 R Lcom/daudio/app/dipo/e/u; sendTrip(Lcom/daudio/app/dipo/e/c;)V
+R Lcom/daudio/app/dipo/e/v; DL:Ljava/lang/String;
 R Lcom/daudio/app/dipo/e/v; DO:I
 R Lcom/daudio/app/dipo/e/v; a(Lcom/daudio/app/dipo/e/v;)I
 R Lcom/daudio/app/dipo/e/v; b(Lcom/daudio/app/dipo/e/v;)I
 R Lcom/daudio/app/dipo/e/v; c(Lcom/daudio/app/dipo/e/v;)I
 R Lcom/daudio/app/dipo/e/v; d(Lcom/daudio/app/dipo/e/v;)I
+R Lcom/daudio/app/dipo/e/v; desc(Lcom/daudio/app/dipo/e/v;)Ljava/lang/String;
 R Lcom/daudio/app/dipo/e/v; e(Lcom/daudio/app/dipo/e/v;)Ljava/lang/String;
 R Lcom/daudio/app/dipo/e/v; f(Lcom/daudio/app/dipo/e/v;)I
 R Lcom/daudio/app/dipo/service/DipoService; bC()Lcom/daudio/app/dipo/service/DipoService;
