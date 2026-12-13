@@ -9,7 +9,7 @@ detailed-desc="Turn-by-Turn Navigation Projection:
 - Next turn, distance, lanes and arrival on the cluster and HUD
 - From CarPlay and Android Auto navigation
 Needs Wireless CarPlay and Improved Android Auto."
-changelog="Android Auto clockwise roundabouts for left-hand traffic; freeway merges use the phone's merge text and ramp arrow"
+changelog="Clockwise AA roundabouts; ramp arrow and text at freeway merges"
 os=any
 models=any
 depends=usb-handler@>=1.17.2,projection.carplay-aa@>=1.0.0,!enhanced.projection@<=3.99
