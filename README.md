@@ -9,6 +9,13 @@ A [NEMESIS](https://github.com/xwtk/hmg_nemesis) package (`id=projection.turn-by
 - Package zip: `python3 tools/make_nemesis_package.py <this folder> -o projection.turn-by-turn.zip` from the NEMESIS repository.
 - LivePatch packs (`files/porter/`) are made with the NEMESIS porter (`porter/`, `tools/porter.sh`). The stock head-unit
   apps they are made from belong to the manufacturer and are not published (`native/porter/` stays out of git).
+
+## Tests
+
+- `python3 tests/check_turn_map.py`: parses the shipped DiPO delta and checks the complete maneuver-to-arrow table and
+  the merge-text selection, including the CarPlay on-ramp and change-highway vectors. `.github/workflows/turn-map.yml`
+  runs it on pull requests and on pushes to `main`, `release/**` and `fix/**`.
+
 ## History
 
 Moved out of [hmg_nemesis](https://github.com/xwtk/hmg_nemesis) (`NEMESIS Source/packages/projection.turn-by-turn`) at commit `41ae0bc`, with its history. Older history

@@ -1,0 +1,14 @@
+name: Turn map
+
+on:
+  pull_request:
+  push:
+    branches: [main, "release/**", "fix/**"]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the DiPO maneuver-to-arrow table
+        run: python3 tests/check_turn_map.py
