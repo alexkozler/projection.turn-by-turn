@@ -3,13 +3,13 @@ version=1.3
 id=projection.turn-by-turn
 name=Turn-by-Turn Navigation Projection
 type=application
-package-version=1.3.1
+package-version=1.3.2
 short-desc="CarPlay and Android Auto directions on the cluster and HUD."
 detailed-desc="Turn-by-Turn Navigation Projection:
 - Next turn, distance, lanes and arrival on the cluster and HUD
 - From CarPlay and Android Auto navigation
 Needs Wireless CarPlay and Improved Android Auto."
-changelog="freeway merges use the phone's merge text and ramp arrow"
+changelog="Clockwise AA roundabouts; ramp arrow and text at freeway merges"
 os=any
 models=any
 depends=usb-handler@>=1.17.2,projection.carplay-aa@>=1.0.0,!enhanced.projection@<=3.99
@@ -21,8 +21,13 @@ postuninstall=scripts/postun.sh
 ; edit none of the methods it edits; they read e/u.mSess, which projection.carplay-aa adds. The one shared stock
 ; method (DiPO e/e.handleMessage) stays with projection.carplay-aa: the lane call it had is made at the end of
 ; e/u.e(Object), its only caller's call, instead.
-; Android Auto roundabouts (GPM setRoundAboutDisplayType): exits that drew 0x67 / 0x6a (no right-hand twin, a spinner on
-;   a right-hand-traffic cluster) draw 0x68 / 0x6b, as CarPlay does; no exit angle (enter only) draws 0x60, not 0x40.
+; Android Auto roundabouts (GPM setRoundAboutDisplayType): exits that drew 0x67 / 0x6a / 0xc7 / 0xca (no such icon, a
+;   spinner) draw 0x68 / 0x6b / 0xc8 / 0xcb, as CarPlay does. Switch tbt_roundabouts (0 the car, 1 anticlockwise,
+;   2 clockwise; the car: clockwise on an Australian head unit, d.isAU) picks the icon set through epp/Gate.cw, which
+;   logs side, angle and exit number (tag EPP-TBT); the stock picked it by turn side. Android Auto's angle runs in
+;   the direction of travel (0..359, -1 none), so a clockwise one is mirrored (360 - a) before the stock buckets. A
+;   negative angle down to -360 is taken as clockwise-signed (negated); none: exit 1..3 gives 90 / 180 / 270, else
+;   180 (0x60 or 0xc0, ahead). 1.3.0 drew 0x60 at every left-hand roundabout (reported; the angle presumably missing).
 ; Change highway (iAP2 51 / 0x33, a merge with no side, #135): aheadIcon drew the plain straight arrow 0x41; it draws
 ;   0x56, the on-ramp arrow, as type 9 / 0x09 does. Types 52/53 (0x34/0x35, sided) keep 0x47/0x42.
 ; Merge text: Google Maps on CarPlay sends the instruction in mManeuverDescription (e/v.DL); Apple Maps may send only

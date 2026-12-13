@@ -230,34 +230,48 @@ const/16 v0, 0x56
 H 50 50 48 52 d40056669c85edcc 1
 iput v1, p0, Lcom/google/android/projection/sink/navigation/GpmNaviTBTManager;->mDirection:I
 K setRoundAboutDisplayType(III)V
-M 896c0943f9200f77 0 11
-H 10 10 8 12 1ae9e7495955a5c6 6
-if-ltz p3, :nem_no_angle
+M 896c0943f9200f77 0 5
+H 10 10 8 12 1ae9e7495955a5c6 32
+invoke-static {}, Lcom/google/android/projection/sink/d/d;->isAU()Z
+move-result v0
+iget v2, p0, Lcom/google/android/projection/sink/navigation/GpmNaviTBTManager;->mTurnNumber:I
+invoke-static {v0, p2, p3, v2}, Lepp/Gate;->cw(ZIII)Z
+move-result p2
+if-ltz p3, :nem_neg
 const/16 v0, 0x168
 if-le p3, v0, :nem_angle
-:nem_no_angle
+:nem_neg
+const/16 v0, -0x168
+if-lt p3, v0, :nem_num
+const/4 v0, -0x1
+if-ge p3, v0, :nem_num
+neg-int p3, p3
+goto :nem_angle
+:nem_num
 move p3, v1
+if-lez v2, :nem_angle
+const/4 v0, 0x3
+if-gt v2, v0, :nem_angle
+mul-int/lit8 p3, v2, 0x5a
 :nem_angle
-H 23 24 21 26 88c3c28f1470e73b 1
-const/16 v0, 0x60
-H 39 40 37 42 a68056d9892cc026 1
-const/16 v0, 0x61
-H 55 56 53 58 bcc87c62e9276a5f 1
-const/16 v0, 0x63
-H 71 72 69 74 57f51cbf7b4bd751 1
-const/16 v0, 0x64
-H 93 94 91 96 61fca2c82f10d27e 1
-const/16 v0, 0x66
+const/4 v2, 0x0
+if-eqz p2, :nem_ccw
+rsub-int p3, p3, 0x168
+const/4 p2, -0x1
+goto :nem_side
+:nem_ccw
+sget-object v0, Lcom/google/android/projection/proto/Protos$NavigationNextTurnEvent$TurnSide;->RIGHT:Lcom/google/android/projection/proto/Protos$NavigationNextTurnEvent$TurnSide;
+invoke-virtual {v0}, Lcom/google/android/projection/proto/Protos$NavigationNextTurnEvent$TurnSide;->getNumber()I
+move-result p2
+:nem_side
 H 105 106 103 108 c94a2a2436466b5f 1
 const/16 v0, 0x68
 H 112 113 110 115 d480de9264a13a31 1
-const/16 v0, 0x68
-H 131 132 129 134 91fece7fda4e01b0 1
-const/16 v0, 0x69
+const/16 v0, 0xc8
 H 142 143 140 145 1b6e91e3251c0e09 1
 const/16 v0, 0x6b
 H 149 150 147 152 9e49e67b6432b572 1
-const/16 v0, 0x6b
+const/16 v0, 0xcb
 K setTurnDisplayType(II)V
 M 4018a84c5b564f10 0 2
 H 26 27 24 29 d08e1a8d48515268 1
@@ -2440,13 +2454,15 @@ goto/16 6
 H 116 116 114 118 5193f544a751e9b7 1
 :pswitch_dest
 E
-N Lepp/Gate; epp/Gate.smali 253
+N Lepp/Gate; epp/Gate.smali 342
 .class public final Lepp/Gate;
 .super Ljava/lang/Object;
 .source "Gate.java"
 
 
 # static fields
+.field private static final ROUND:Ljava/lang/String;
+
 .field private static final TBT:Z
 
 .field private static final UNITS:I
@@ -2458,7 +2474,7 @@ N Lepp/Gate; epp/Gate.smali 253
 
     const-string v0, "tbt"
 
-    .line 13
+    .line 14
     invoke-static {v0}, Lepp/Gate;->read(Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object v0
@@ -2475,7 +2491,7 @@ N Lepp/Gate; epp/Gate.smali 253
 
     const-string v0, "tbt_units"
 
-    .line 14
+    .line 15
     invoke-static {v0}, Lepp/Gate;->read(Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object v0
@@ -2486,16 +2502,107 @@ N Lepp/Gate; epp/Gate.smali 253
 
     sput v0, Lepp/Gate;->UNITS:I
 
+    const-string v0, "tbt_roundabouts"
+
+    .line 16
+    invoke-static {v0}, Lepp/Gate;->read(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v0
+
+    sput-object v0, Lepp/Gate;->ROUND:Ljava/lang/String;
+
     return-void
 .end method
 
 .method private constructor <init>()V
     .registers 1
 
-    .line 16
+    .line 18
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
     return-void
+.end method
+
+.method public static cw(ZIII)Z
+    .registers 6
+
+    .line 25
+    sget-object v0, Lepp/Gate;->ROUND:Ljava/lang/String;
+
+    const-string v1, "2"
+
+    invoke-virtual {v1, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v1
+
+    if-nez v1, :cond_17
+
+    const-string v1, "1"
+
+    invoke-virtual {v1, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v0
+
+    if-nez v0, :cond_15
+
+    if-eqz p0, :cond_15
+
+    goto :goto_17
+
+    :cond_15
+    const/4 p0, 0x0
+
+    goto :goto_18
+
+    :cond_17
+    :goto_17
+    const/4 p0, 0x1
+
+    .line 26
+    :goto_18
+    new-instance v0, Ljava/lang/StringBuilder;
+
+    const-string v1, "roundabout side="
+
+    invoke-direct {v0, v1}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+
+    invoke-virtual {v0, p1}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+
+    const-string p1, " angle="
+
+    invoke-virtual {v0, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v0, p2}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+
+    const-string p1, " exit="
+
+    invoke-virtual {v0, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v0, p3}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+
+    if-eqz p0, :cond_37
+
+    const-string p1, " clockwise"
+
+    goto :goto_39
+
+    :cond_37
+    const-string p1, " anticlockwise"
+
+    .line 27
+    :goto_39
+    invoke-virtual {v0, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object p1
+
+    const-string p2, "EPP-TBT"
+
+    .line 26
+    invoke-static {p2, p1}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
+
+    return p0
 .end method
 
 .method private static read(Ljava/lang/String;)Ljava/lang/String;
@@ -2503,7 +2610,7 @@ N Lepp/Gate; epp/Gate.smali 253
 
     const/4 v0, 0x0
 
-    .line 35
+    .line 48
     :try_start_1
     new-instance v1, Ljava/io/BufferedReader;
 
@@ -2515,32 +2622,28 @@ N Lepp/Gate; epp/Gate.smali 253
 
     invoke-direct {v1, v2}, Ljava/io/BufferedReader;-><init>(Ljava/io/Reader;)V
     :try_end_d
-    .catch Ljava/lang/Exception; {:try_start_1 .. :try_end_d} :catch_4e
-    .catchall {:try_start_1 .. :try_end_d} :catchall_47
+    .catch Ljava/lang/Exception; {:try_start_1 .. :try_end_d} :catch_4c
+    .catchall {:try_start_1 .. :try_end_d} :catchall_45
 
-    .line 36
+    .line 49
     :cond_d
     :try_start_d
     invoke-virtual {v1}, Ljava/io/BufferedReader;->readLine()Ljava/lang/String;
 
     move-result-object v2
 
-    if-eqz v2, :cond_3e
+    if-eqz v2, :cond_3c
 
-    .line 37
+    .line 50
     new-instance v3, Ljava/lang/StringBuilder;
 
     invoke-direct {v3}, Ljava/lang/StringBuilder;-><init>()V
 
     invoke-virtual {v3, p0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    move-result-object v3
-
     const-string v4, "="
 
     invoke-virtual {v3, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    move-result-object v3
 
     invoke-virtual {v3}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
 
@@ -2552,7 +2655,7 @@ N Lepp/Gate; epp/Gate.smali 253
 
     if-eqz v3, :cond_d
 
-    .line 38
+    .line 51
     invoke-virtual {p0}, Ljava/lang/String;->length()I
 
     move-result p0
@@ -2566,76 +2669,76 @@ N Lepp/Gate; epp/Gate.smali 253
     invoke-virtual {p0}, Ljava/lang/String;->trim()Ljava/lang/String;
 
     move-result-object p0
-    :try_end_3a
-    .catch Ljava/lang/Exception; {:try_start_d .. :try_end_3a} :catch_45
-    .catchall {:try_start_d .. :try_end_3a} :catchall_42
+    :try_end_38
+    .catch Ljava/lang/Exception; {:try_start_d .. :try_end_38} :catch_43
+    .catchall {:try_start_d .. :try_end_38} :catchall_40
 
-    .line 44
-    :try_start_3a
+    .line 57
+    :try_start_38
     invoke-virtual {v1}, Ljava/io/BufferedReader;->close()V
-    :try_end_3d
-    .catch Ljava/lang/Exception; {:try_start_3a .. :try_end_3d} :catch_3d
+    :try_end_3b
+    .catch Ljava/lang/Exception; {:try_start_38 .. :try_end_3b} :catch_3b
 
-    :catch_3d
+    :catch_3b
     return-object p0
 
-    :cond_3e
-    :goto_3e
-    :try_start_3e
+    :cond_3c
+    :goto_3c
+    :try_start_3c
     invoke-virtual {v1}, Ljava/io/BufferedReader;->close()V
-    :try_end_41
-    .catch Ljava/lang/Exception; {:try_start_3e .. :try_end_41} :catch_53
+    :try_end_3f
+    .catch Ljava/lang/Exception; {:try_start_3c .. :try_end_3f} :catch_51
 
-    goto :goto_53
+    goto :goto_51
 
-    :catchall_42
+    :catchall_40
     move-exception p0
 
     move-object v0, v1
 
-    goto :goto_48
+    goto :goto_46
 
-    :catch_45
+    :catch_43
     nop
 
-    goto :goto_50
+    goto :goto_4e
 
-    :catchall_47
+    :catchall_45
     move-exception p0
 
-    :goto_48
-    if-eqz v0, :cond_4d
+    :goto_46
+    if-eqz v0, :cond_4b
 
-    :try_start_4a
+    :try_start_48
     invoke-virtual {v0}, Ljava/io/BufferedReader;->close()V
-    :try_end_4d
-    .catch Ljava/lang/Exception; {:try_start_4a .. :try_end_4d} :catch_4d
+    :try_end_4b
+    .catch Ljava/lang/Exception; {:try_start_48 .. :try_end_4b} :catch_4b
 
-    .line 47
-    :catch_4d
-    :cond_4d
+    .line 60
+    :catch_4b
+    :cond_4b
     throw p0
 
-    :catch_4e
+    :catch_4c
     nop
 
     move-object v1, v0
 
-    :goto_50
-    if-eqz v1, :cond_53
+    :goto_4e
+    if-eqz v1, :cond_51
 
-    goto :goto_3e
+    goto :goto_3c
 
-    :catch_53
-    :cond_53
-    :goto_53
+    :catch_51
+    :cond_51
+    :goto_51
     return-object v0
 .end method
 
 .method public static tbt()Z
     .registers 1
 
-    .line 19
+    .line 32
     sget-boolean v0, Lepp/Gate;->TBT:Z
 
     return v0
@@ -2644,7 +2747,7 @@ N Lepp/Gate; epp/Gate.smali 253
 .method public static units(I)I
     .registers 2
 
-    .line 24
+    .line 37
     sget v0, Lepp/Gate;->UNITS:I
 
     if-gez v0, :cond_5
@@ -2663,7 +2766,7 @@ N Lepp/Gate; epp/Gate.smali 253
 
     const-string v0, "1"
 
-    .line 28
+    .line 41
     invoke-virtual {v0, p0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
     move-result v0
@@ -2787,6 +2890,7 @@ D Lcom/google/android/projection/service/GalConnectionSession$4;
 D Lcom/google/android/projection/service/GalConnectionSession;
 D Lcom/google/android/projection/service/GalReceiverService;
 D Lcom/google/android/projection/sink/c/k;
+D Lcom/google/android/projection/sink/d/d;
 D Lcom/google/android/projection/sink/navigation/GpmNaviTBTManager;
 D Lcom/google/android/projection/sink/navigation/a;
 R Landroid/os/Handler; <init>(Landroid/os/Looper;)V
@@ -2798,6 +2902,7 @@ R Landroid/os/Looper; getMainLooper()Landroid/os/Looper;
 R Landroid/os/Message; obtain(Landroid/os/Handler;I)Landroid/os/Message;
 R Landroid/os/SystemClock; uptimeMillis()J
 R Landroid/text/format/DateFormat; is24HourFormat(Landroid/content/Context;)Z
+R Landroid/util/Log; i(Ljava/lang/String;Ljava/lang/String;)I
 R Lcom/google/android/projection/proto/Protos$NavigationNextTurnEvent$NextTurnEnum; DEPART:Lcom/google/android/projection/proto/Protos$NavigationNextTurnEvent$NextTurnEnum;
 R Lcom/google/android/projection/proto/Protos$NavigationNextTurnEvent$NextTurnEnum; MERGE:Lcom/google/android/projection/proto/Protos$NavigationNextTurnEvent$NextTurnEnum;
 R Lcom/google/android/projection/proto/Protos$NavigationNextTurnEvent$NextTurnEnum; SHARP_TURN:Lcom/google/android/projection/proto/Protos$NavigationNextTurnEvent$NextTurnEnum;
@@ -2814,6 +2919,7 @@ R Lcom/google/android/projection/service/GalConnectionSession$4; this$0:Lcom/goo
 R Lcom/google/android/projection/service/GalConnectionSession; access$500(Lcom/google/android/projection/service/GalConnectionSession;)Lcom/google/android/projection/sink/navigation/GpmNaviTBTManager;
 R Lcom/google/android/projection/service/GalReceiverService; mOemNaviStatus:Z
 R Lcom/google/android/projection/sink/c/k; i(Ljava/lang/String;Ljava/lang/String;)V
+R Lcom/google/android/projection/sink/d/d; isAU()Z
 R Lcom/google/android/projection/sink/navigation/GpmNaviTBTManager; aheadType(II)I
 R Lcom/google/android/projection/sink/navigation/GpmNaviTBTManager; claimCluster()V
 R Lcom/google/android/projection/sink/navigation/GpmNaviTBTManager; clearHudExtras()V
@@ -2863,6 +2969,7 @@ R Lcom/google/android/projection/sink/navigation/GpmNaviTBTManager; mTripGen:I
 R Lcom/google/android/projection/sink/navigation/GpmNaviTBTManager; mTripMeters:I
 R Lcom/google/android/projection/sink/navigation/GpmNaviTBTManager; mTripSeconds:I
 R Lcom/google/android/projection/sink/navigation/GpmNaviTBTManager; mTripUnit:I
+R Lcom/google/android/projection/sink/navigation/GpmNaviTBTManager; mTurnNumber:I
 R Lcom/google/android/projection/sink/navigation/GpmNaviTBTManager; mTurnSide:I
 R Lcom/google/android/projection/sink/navigation/GpmNaviTBTManager; mUnit:I
 R Lcom/google/android/projection/sink/navigation/GpmNaviTBTManager; onAhead(ILjava/lang/String;III)V
@@ -2907,8 +3014,10 @@ R Lcom/hkmc/cluster/NavigationCluster; updateTPTurnList([Lcom/hkmc/cluster/Navig
 R Lcom/hkmc/cluster/NavigationCluster; updateTPTurnListNew([B)V
 R Lcom/hkmc/usm/USMManager; <init>(Landroid/content/Context;)V
 R Lcom/hkmc/usm/USMManager; getDistanceSpeedUnit()I
+R Lepp/Gate; ROUND:Ljava/lang/String;
 R Lepp/Gate; TBT:Z
 R Lepp/Gate; UNITS:I
+R Lepp/Gate; cw(ZIII)Z
 R Lepp/Gate; read(Ljava/lang/String;)Ljava/lang/String;
 R Lepp/Gate; tbt()Z
 R Lepp/Gate; units(I)I
@@ -2935,6 +3044,7 @@ R Ljava/lang/String; substring(I)Ljava/lang/String;
 R Ljava/lang/String; trim()Ljava/lang/String;
 R Ljava/lang/String; valueOf(I)Ljava/lang/String;
 R Ljava/lang/StringBuilder; <init>()V
+R Ljava/lang/StringBuilder; <init>(Ljava/lang/String;)V
 R Ljava/lang/StringBuilder; append(I)Ljava/lang/StringBuilder;
 R Ljava/lang/StringBuilder; append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 R Ljava/lang/StringBuilder; toString()Ljava/lang/String;

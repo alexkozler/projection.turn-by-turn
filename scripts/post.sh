@@ -1,5 +1,5 @@
 #!/system/bin/sh
-# The switches the EPP app shows (enhanced.projection ADDONS.md). The patched apps read tbt= and tbt_units= from
+# The switches the EPP app shows (enhanced.projection ADDONS.md). The patched apps read tbt=, tbt_units= and tbt_roundabouts= from
 # /data/nemesis/epp/settings once, when they start (epp/Gate, native/gate/Gate.java); no line means on, and the car's units.
 D=/data/nemesis/epp
 umask 022
@@ -21,6 +21,12 @@ addsw tbt_units "name=Turn-by-Turn Navigation Units
 summary=Distances on the cluster and the HUD. Choose Kilometres or Miles when they don't follow the car's unit setting, or the car has none.
 default=0
 choices=Follow the Car|Kilometres|Miles
+package=projection.turn-by-turn
+applies=restart" || exit 1
+addsw tbt_roundabouts "name=Android Auto Roundabouts
+summary=Which way roundabouts turn on the cluster. Choose Clockwise where cars drive on the left. Follow the Car uses Clockwise on Australian head units only.
+default=0
+choices=Follow the Car|Anticlockwise|Clockwise
 package=projection.turn-by-turn
 applies=restart" || exit 1
 exit 0
