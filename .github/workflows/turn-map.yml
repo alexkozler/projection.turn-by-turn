@@ -10,5 +10,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Check the DiPO maneuver-to-arrow table
-        run: python3 tests/check_turn_map.py
+      - name: Check the DiPO maneuver-to-arrow table and AR HUD translation
+        run: |
+          python3 tests/check_turn_map.py
+          python3 tests/check_ar_hud.py
