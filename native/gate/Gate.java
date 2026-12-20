@@ -6,14 +6,16 @@ import java.io.FileReader;
 /**
  * Turn-by-Turn Navigation Projection's settings, in each app it patches (DiPO, GPM, Navi). Read once, the first
  * time the app's process asks: a change takes effect at the next head unit start (the EPP app says so).
- * /data/nemesis/epp/settings holds key=value lines: tbt=0 turns it off (a missing file or key means on), and
+ * /data/nemesis/epp/settings holds key=value lines: tbt=0 turns it off (a missing file or key means on),
  * tbt_units=1|2 shows distances in kilometres or miles whatever the car's unit setting says (0 or missing: the car's),
- * tbt_roundabouts=1|2 draws Android Auto roundabouts anticlockwise or clockwise (0 or missing: the car's region).
+ * tbt_roundabouts=1|2 draws Android Auto roundabouts anticlockwise or clockwise (0 or missing: the car's region),
+ * and tbt_round=1|2 rounds shown metre/feet distances to the nearest 5 or 10 metres/feet (0 or missing: off).
  */
 public final class Gate {
     private static final boolean TBT = !"0".equals(read("tbt"));
     private static final int UNITS = units(read("tbt_units"));
     private static final String ROUND = read("tbt_roundabouts");
+    private static int ROUND_STEP = roundStep(read("tbt_round"));
 
     private Gate() {}
 
@@ -35,6 +37,21 @@ public final class Gate {
     /** USMManager.getDistanceSpeedUnit()'s answer (0 km, 1 miles, anything else unknown), after the EPP app's choice */
     public static int units(int car) {
         return UNITS < 0 ? car : UNITS;
+    }
+
+    /**
+     * Round a distance the cluster or HUD will display in metres (0) or feet (3) to the nearest
+     * tbt_round step (0 off, 5 or 10). Other units and invalid distances pass through.
+     */
+    public static float roundDistance(float distance, int unit) {
+        int step = ROUND_STEP;
+        if (step == 0 || unit != 0 && unit != 3) return distance;
+        if (Float.isNaN(distance) || Float.isInfinite(distance) || distance < 0f) return distance;
+        return (float) (Math.round(distance / step) * step);
+    }
+
+    private static int roundStep(String v) {
+        return "1".equals(v) ? 5 : "2".equals(v) ? 10 : 0;
     }
 
     private static int units(String v) {

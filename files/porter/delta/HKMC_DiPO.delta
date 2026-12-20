@@ -1415,7 +1415,7 @@ A clearHudExtras()V 44
 
     return-void
 .end method
-A sendHudDist(FI)V 97
+A sendHudDist(FI)V 101
 .method private sendHudDist(FI)V
     .registers 13
 
@@ -1445,6 +1445,10 @@ A sendHudDist(FI)V 97
     return-void
 
     :ddist_whole
+    invoke-static {p1, p2}, Lepp/Gate;->roundDistance(FI)F
+
+    move-result p1
+
     float-to-int v6, p1
 
     const/16 v5, 0xfff
@@ -2314,7 +2318,7 @@ M a5cdbb9f10a41074 0 1
 H 5 6 3 8 86a405feddebf5ca 1
 const/16 v2, 0x0
 E
-N Lepp/Gate; epp/Gate.smali 342
+N Lepp/Gate; epp/Gate.smali 449
 .class public final Lepp/Gate;
 .super Ljava/lang/Object;
 .source "Gate.java"
@@ -2322,6 +2326,8 @@ N Lepp/Gate; epp/Gate.smali 342
 
 # static fields
 .field private static final ROUND:Ljava/lang/String;
+
+.field private static ROUND_STEP:I
 
 .field private static final TBT:Z
 
@@ -2332,9 +2338,9 @@ N Lepp/Gate; epp/Gate.smali 342
 .method static constructor <clinit>()V
     .registers 2
 
+    .line 15
     const-string v0, "tbt"
 
-    .line 14
     invoke-static {v0}, Lepp/Gate;->read(Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object v0
@@ -2349,9 +2355,9 @@ N Lepp/Gate; epp/Gate.smali 342
 
     sput-boolean v0, Lepp/Gate;->TBT:Z
 
+    .line 16
     const-string v0, "tbt_units"
 
-    .line 15
     invoke-static {v0}, Lepp/Gate;->read(Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object v0
@@ -2362,14 +2368,27 @@ N Lepp/Gate; epp/Gate.smali 342
 
     sput v0, Lepp/Gate;->UNITS:I
 
+    .line 17
     const-string v0, "tbt_roundabouts"
 
-    .line 16
     invoke-static {v0}, Lepp/Gate;->read(Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object v0
 
     sput-object v0, Lepp/Gate;->ROUND:Ljava/lang/String;
+
+    .line 18
+    const-string v0, "tbt_round"
+
+    invoke-static {v0}, Lepp/Gate;->read(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v0
+
+    invoke-static {v0}, Lepp/Gate;->roundStep(Ljava/lang/String;)I
+
+    move-result v0
+
+    sput v0, Lepp/Gate;->ROUND_STEP:I
 
     return-void
 .end method
@@ -2377,7 +2396,7 @@ N Lepp/Gate; epp/Gate.smali 342
 .method private constructor <init>()V
     .registers 1
 
-    .line 18
+    .line 20
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
     return-void
@@ -2386,7 +2405,7 @@ N Lepp/Gate; epp/Gate.smali 342
 .method public static cw(ZIII)Z
     .registers 6
 
-    .line 25
+    .line 27
     sget-object v0, Lepp/Gate;->ROUND:Ljava/lang/String;
 
     const-string v1, "2"
@@ -2418,7 +2437,7 @@ N Lepp/Gate; epp/Gate.smali 342
     :goto_17
     const/4 p0, 0x1
 
-    .line 26
+    .line 28
     :goto_18
     new-instance v0, Ljava/lang/StringBuilder;
 
@@ -2442,6 +2461,7 @@ N Lepp/Gate; epp/Gate.smali 342
 
     if-eqz p0, :cond_37
 
+    .line 29
     const-string p1, " clockwise"
 
     goto :goto_39
@@ -2449,7 +2469,6 @@ N Lepp/Gate; epp/Gate.smali 342
     :cond_37
     const-string p1, " anticlockwise"
 
-    .line 27
     :goto_39
     invoke-virtual {v0, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
@@ -2457,9 +2476,9 @@ N Lepp/Gate; epp/Gate.smali 342
 
     move-result-object p1
 
+    .line 28
     const-string p2, "EPP-TBT"
 
-    .line 26
     invoke-static {p2, p1}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
 
     return p0
@@ -2470,7 +2489,7 @@ N Lepp/Gate; epp/Gate.smali 342
 
     const/4 v0, 0x0
 
-    .line 48
+    .line 65
     :try_start_1
     new-instance v1, Ljava/io/BufferedReader;
 
@@ -2485,7 +2504,7 @@ N Lepp/Gate; epp/Gate.smali 342
     .catch Ljava/lang/Exception; {:try_start_1 .. :try_end_d} :catch_4c
     .catchall {:try_start_1 .. :try_end_d} :catchall_45
 
-    .line 49
+    .line 66
     :cond_d
     :try_start_d
     invoke-virtual {v1}, Ljava/io/BufferedReader;->readLine()Ljava/lang/String;
@@ -2494,7 +2513,7 @@ N Lepp/Gate; epp/Gate.smali 342
 
     if-eqz v2, :cond_3c
 
-    .line 50
+    .line 67
     new-instance v3, Ljava/lang/StringBuilder;
 
     invoke-direct {v3}, Ljava/lang/StringBuilder;-><init>()V
@@ -2515,7 +2534,7 @@ N Lepp/Gate; epp/Gate.smali 342
 
     if-eqz v3, :cond_d
 
-    .line 51
+    .line 68
     invoke-virtual {p0}, Ljava/lang/String;->length()I
 
     move-result p0
@@ -2533,7 +2552,7 @@ N Lepp/Gate; epp/Gate.smali 342
     .catch Ljava/lang/Exception; {:try_start_d .. :try_end_38} :catch_43
     .catchall {:try_start_d .. :try_end_38} :catchall_40
 
-    .line 57
+    .line 74
     :try_start_38
     invoke-virtual {v1}, Ljava/io/BufferedReader;->close()V
     :try_end_3b
@@ -2574,7 +2593,7 @@ N Lepp/Gate; epp/Gate.smali 342
     :try_end_4b
     .catch Ljava/lang/Exception; {:try_start_48 .. :try_end_4b} :catch_4b
 
-    .line 60
+    .line 77
     :catch_4b
     :cond_4b
     throw p0
@@ -2595,10 +2614,103 @@ N Lepp/Gate; epp/Gate.smali 342
     return-object v0
 .end method
 
+.method public static roundDistance(FI)F
+    .registers 4
+
+    .line 47
+    sget v0, Lepp/Gate;->ROUND_STEP:I
+
+    if-eqz v0, :cond_25
+
+    if-eqz p1, :cond_a
+
+    const/4 v1, 0x3
+
+    if-eq p1, v1, :cond_a
+
+    goto :goto_25
+
+    .line 49
+    :cond_a
+    invoke-static {p0}, Ljava/lang/Float;->isNaN(F)Z
+
+    move-result p1
+
+    if-nez p1, :cond_25
+
+    invoke-static {p0}, Ljava/lang/Float;->isInfinite(F)Z
+
+    move-result p1
+
+    if-nez p1, :cond_25
+
+    const/4 p1, 0x0
+
+    cmpg-float p1, p0, p1
+
+    if-gez p1, :cond_1c
+
+    goto :goto_25
+
+    :cond_1c
+    int-to-float p1, v0
+
+    div-float/2addr p0, p1
+
+    .line 50
+    invoke-static {p0}, Ljava/lang/Math;->round(F)I
+
+    move-result p0
+
+    mul-int p0, p0, v0
+
+    int-to-float p0, p0
+
+    :cond_25
+    :goto_25
+    return p0
+.end method
+
+.method private static roundStep(Ljava/lang/String;)I
+    .registers 2
+
+    .line 54
+    const-string v0, "1"
+
+    invoke-virtual {v0, p0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v0
+
+    if-eqz v0, :cond_a
+
+    const/4 p0, 0x5
+
+    goto :goto_16
+
+    :cond_a
+    const-string v0, "2"
+
+    invoke-virtual {v0, p0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result p0
+
+    if-eqz p0, :cond_15
+
+    const/16 p0, 0xa
+
+    goto :goto_16
+
+    :cond_15
+    const/4 p0, 0x0
+
+    :goto_16
+    return p0
+.end method
+
 .method public static tbt()Z
     .registers 1
 
-    .line 32
+    .line 34
     sget-boolean v0, Lepp/Gate;->TBT:Z
 
     return v0
@@ -2607,7 +2719,7 @@ N Lepp/Gate; epp/Gate.smali 342
 .method public static units(I)I
     .registers 2
 
-    .line 37
+    .line 39
     sget v0, Lepp/Gate;->UNITS:I
 
     if-gez v0, :cond_5
@@ -2624,9 +2736,9 @@ N Lepp/Gate; epp/Gate.smali 342
 .method private static units(Ljava/lang/String;)I
     .registers 2
 
+    .line 58
     const-string v0, "1"
 
-    .line 41
     invoke-virtual {v0, p0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
     move-result v0
@@ -2656,8 +2768,7 @@ N Lepp/Gate; epp/Gate.smali 342
     :goto_15
     return p0
 .end method
-
-N Lepp/ArHud; epp/ArHud.smali 438
+N Lepp/ArHud; epp/ArHud.smali 457
 .class public final Lepp/ArHud;
 .super Ljava/lang/Object;
 .source "ArHud.java"
@@ -2925,7 +3036,7 @@ N Lepp/ArHud; epp/ArHud.smali 438
 .method private static meters(FI)F
     .registers 4
 
-    .line 37
+    .line 38
     invoke-static {p0}, Ljava/lang/Float;->isNaN(F)Z
 
     move-result v0
@@ -2990,7 +3101,7 @@ N Lepp/ArHud; epp/ArHud.smali 438
     :goto_31
     mul-float p0, p0, p1
 
-    .line 47
+    .line 48
     :cond_33
     invoke-static {p0}, Ljava/lang/Float;->isInfinite(F)Z
 
@@ -3011,91 +3122,110 @@ N Lepp/ArHud; epp/ArHud.smali 438
 .method public static update(Lcom/hkmc/cluster/NavigationCluster;IIFFIIIII)V
     .registers 20
 
-    move v0, p1
+    move v1, p1
 
-    const/16 v1, 0x40
-
-    if-lt v0, v1, :cond_3b
-
-    if-nez p5, :cond_3b
-
-    move v4, p4
+    move v0, p4
 
     move/from16 v7, p7
 
-    .line 21
+    if-nez p5, :cond_c
+
+    .line 20
+    invoke-static {p4, v7}, Lepp/Gate;->roundDistance(FI)F
+
+    move-result v2
+
+    move v4, v2
+
+    goto :goto_d
+
+    :cond_c
+    move v4, v0
+
+    :goto_d
+    const/16 v2, 0x40
+
+    if-lt v1, v2, :cond_40
+
+    if-nez p5, :cond_40
+
+    .line 22
     invoke-static {p4, v7}, Lepp/ArHud;->meters(FI)F
 
-    move-result v1
+    move-result v0
 
     const/4 v2, 0x0
 
-    cmpl-float v2, v1, v2
+    cmpl-float v2, v0, v2
 
-    if-ltz v2, :cond_3e
+    if-ltz v2, :cond_40
 
     const v2, 0x43e48000    # 457.0f
 
-    cmpg-float v2, v1, v2
+    cmpg-float v2, v0, v2
 
-    if-gtz v2, :cond_3e
+    if-gtz v2, :cond_40
 
-    .line 23
-    invoke-static {p1, v1}, Lepp/ArHud;->convert(IF)I
+    .line 24
+    invoke-static {p1, v0}, Lepp/ArHud;->convert(IF)I
 
-    move-result v1
+    move-result v0
 
-    if-ltz v1, :cond_3e
+    if-ltz v0, :cond_40
 
-    shr-int/lit8 v2, v1, 0x10
+    shr-int/lit8 v1, v0, 0x10
 
-    shr-int/lit8 v0, v1, 0x4
+    shr-int/lit8 v2, v0, 0x4
 
-    and-int/lit16 v0, v0, 0x1ff
+    and-int/lit16 v2, v2, 0x1ff
 
-    int-to-float v3, v0
+    int-to-float v3, v2
 
-    and-int/lit8 v0, v1, 0xf
+    and-int/lit8 v0, v0, 0xf
 
     mul-int/lit8 v8, v0, 0xa
 
     const/4 v9, 0x0
 
+    const/4 v2, 0x0
+
     const/4 v5, 0x0
 
-    const/4 v6, 0x0
-
     move-object v0, p0
-
-    move v1, v2
-
-    move v2, v5
-
-    move v4, p4
-
-    move v5, v6
 
     move/from16 v6, p6
 
     move/from16 v7, p7
 
-    .line 25
+    .line 26
     invoke-virtual/range {v0 .. v9}, Lcom/hkmc/cluster/NavigationCluster;->updateTBTInfo(IIFFIIIII)V
 
     return-void
 
-    :cond_3b
-    move v4, p4
+    :cond_40
+    move-object v0, p0
+
+    move v1, p1
+
+    move v2, p2
+
+    move v3, p3
+
+    move v5, p5
+
+    move/from16 v6, p6
 
     move/from16 v7, p7
 
-    .line 31
-    :cond_3e
-    invoke-virtual/range {p0 .. p9}, Lcom/hkmc/cluster/NavigationCluster;->updateTBTInfo(IIFFIIIII)V
+    move/from16 v8, p8
+
+    move/from16 v9, p9
+
+    .line 32
+    invoke-virtual/range {v0 .. v9}, Lcom/hkmc/cluster/NavigationCluster;->updateTBTInfo(IIFFIIIII)V
 
     return-void
 .end method
-
 D Lcom/daudio/app/dipo/a/a;
 D Lcom/daudio/app/dipo/e/c;
 D Lcom/daudio/app/dipo/e/u;
@@ -3177,10 +3307,16 @@ R Lcom/tcc/iap2/Iap2NotiMsg$Iap2ObjItem; getItemId()I
 R Lcom/tcc/iap2/Iap2NotiMsg$Iap2ObjItem; getItemIntArray()[I
 R Lcom/tcc/iap2/Iap2NotiMsg$Iap2ObjItem; getItemParamType()I
 R Lcom/tcc/iap2/Iap2NotiMsg; getItemGroup()Lcom/tcc/iap2/Iap2NotiMsg$Iap2ObjGroup;
+R Lepp/ArHud; convert(IF)I
+R Lepp/ArHud; meters(FI)F
+R Lepp/ArHud; update(Lcom/hkmc/cluster/NavigationCluster;IIFFIIIII)V
 R Lepp/Gate; ROUND:Ljava/lang/String;
+R Lepp/Gate; ROUND_STEP:I
 R Lepp/Gate; TBT:Z
 R Lepp/Gate; UNITS:I
 R Lepp/Gate; read(Ljava/lang/String;)Ljava/lang/String;
+R Lepp/Gate; roundDistance(FI)F
+R Lepp/Gate; roundStep(Ljava/lang/String;)I
 R Lepp/Gate; tbt()Z
 R Lepp/Gate; units(I)I
 R Lepp/Gate; units(Ljava/lang/String;)I
@@ -3188,7 +3324,10 @@ R Ljava/io/BufferedReader; <init>(Ljava/io/Reader;)V
 R Ljava/io/BufferedReader; close()V
 R Ljava/io/BufferedReader; readLine()Ljava/lang/String;
 R Ljava/io/FileReader; <init>(Ljava/lang/String;)V
+R Ljava/lang/Float; isInfinite(F)Z
+R Ljava/lang/Float; isNaN(F)Z
 R Ljava/lang/Integer; valueOf(I)Ljava/lang/Integer;
+R Ljava/lang/Math; round(F)I
 R Ljava/lang/Object; <init>()V
 R Ljava/lang/String; equals(Ljava/lang/Object;)Z
 R Ljava/lang/String; getBytes(Ljava/lang/String;)[B
@@ -3214,8 +3353,3 @@ R Ljava/util/Iterator; next()Ljava/lang/Object;
 R Ljava/util/LinkedHashMap; get(Ljava/lang/Object;)Ljava/lang/Object;
 R Ljava/util/LinkedHashMap; keySet()Ljava/util/Set;
 R Ljava/util/Set; iterator()Ljava/util/Iterator;
-R Lepp/ArHud; convert(IF)I
-R Lepp/ArHud; meters(FI)F
-R Lepp/ArHud; update(Lcom/hkmc/cluster/NavigationCluster;IIFFIIIII)V
-R Ljava/lang/Float; isInfinite(F)Z
-R Ljava/lang/Float; isNaN(F)Z
