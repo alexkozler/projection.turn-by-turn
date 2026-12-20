@@ -3258,7 +3258,7 @@ N Lepp/ArHud; epp/ArHud.smali 438
 
     cmpl-float v2, v1, v2
 
-    if-lez v2, :cond_3e
+    if-ltz v2, :cond_3e
 
     const v2, 0x43e48000    # 457.0f
 

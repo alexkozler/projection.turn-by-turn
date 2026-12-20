@@ -30,7 +30,7 @@ STATIC_CALL = "invoke-static/range {v0 .. v9}, Lepp/ArHud;->update(Lcom/hkmc/clu
 VIRTUAL_CALL_RE = re.compile(r"invoke-virtual/range \{v0 \.\. v9\}, Lcom/hkmc/cluster/NavigationCluster;->updateTBTInfo\(IIFFIIIII\)V")
 
 # Increment when native/ar/ArHud.java changes; rebuild both delta N blocks with the NEMESIS porter.
-AR_HUD_SHA256 = "9d3a8c4230031791351f18d0e67ea19c39367bc54b5318b26a9ad17d2682b348"
+AR_HUD_SHA256 = "2bf06ff786acc4ea20f8e0aba487a34956e68360d839f46a54ce1e4bb1a4ff42"
 
 JAVA_STUB = """package com.hkmc.cluster;
 public class NavigationCluster {
@@ -92,7 +92,7 @@ public final class ArHudTest {
         converted(67, 13, 90, 321.8688f, 2, 0.2f);
         converted(67, 13, 90, 304.8f, 3, 1000f);
         converted(67, 13, 90, 274.32f, 4, 300f);
-        passed(67, 65535, 12.5f, 0f, 0, 7, 0, 32, -2);
+        converted(67, 13, 90, 0f, 0, 0f);
         for (int icon : new int[] {64, 86, 98, 103, 106, 112, 113, 114, 176, 13, 2}) {
             passed(icon, 65535, 12.5f, 100f, 0, 7, 0, 32, -2);
         }
