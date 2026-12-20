@@ -19,7 +19,7 @@ public final class ArHud {
             int distanceError, int combiSideStreet, int unit, int bar, int barError) {
         if (type >= 64 && distanceError == 0) {
             float meters = meters(distance, unit);
-            if (meters > 0f && meters <= GUIDE_METERS) {
+            if (meters >= 0f && meters <= GUIDE_METERS) { // 0 m too: stock nav keeps the native symbol at the turn
                 int turn = convert(type, meters);
                 if (turn >= 0) {
                     cluster.updateTBTInfo(turn >> 16, 0, (turn >> 4) & 0x1ff, distance, 0,
