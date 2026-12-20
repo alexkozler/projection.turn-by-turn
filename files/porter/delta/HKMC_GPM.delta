@@ -279,7 +279,7 @@ const/16 v0, 0x1e
 H 36 37 34 39 3f37edfe1a0ffb0d 1
 const/16 v0, 0x14a
 K updateTBTInfo()V
-M fddde7f9ee2d3bf6 0 4
+M fddde7f9ee2d3bf6 0 3
 H 1 1 0 3 d27cd12bfd401b0e 5
 iget v0, p0, Lcom/google/android/projection/sink/navigation/GpmNaviTBTManager;->mNavLive:I
 if-nez v0, :tbt_live
@@ -290,7 +290,7 @@ H 12 12 10 14 17b60e2db078b739 3
 iget v0, p0, Lcom/google/android/projection/sink/navigation/GpmNaviTBTManager;->mDisplayType:I
 const/16 v6, 0x40
 if-ge v0, v6, 14
-H 108 108 106 110 10e8b7b5525d413e 9
+H 108 109 106 111 853b1a373aa124ad 21
 sget-object v6, Lcom/google/android/projection/proto/Protos$NavigationNextTurnEvent$NextTurnEnum;->DEPART:Lcom/google/android/projection/proto/Protos$NavigationNextTurnEvent$NextTurnEnum;
 invoke-virtual {v6}, Lcom/google/android/projection/proto/Protos$NavigationNextTurnEvent$NextTurnEnum;->getNumber()I
 move-result v6
@@ -300,7 +300,7 @@ const/4 v1, 0x2
 const/4 v4, 0x0
 const/4 v5, -0x1
 const/4 v6, 0x0
-H 109 109 107 111 a74788ca5226bc79 11
+invoke-static/range {v0 .. v9}, Lepp/ArHud;->update(Lcom/hkmc/cluster/NavigationCluster;IIFFIIIII)V
 iget v0, p0, Lcom/google/android/projection/sink/navigation/GpmNaviTBTManager;->mHudType:I
 if-ltz v0, :nem_aa_done
 invoke-direct {p0}, Lcom/google/android/projection/sink/navigation/GpmNaviTBTManager;->sendHudBlank()V
@@ -309,7 +309,7 @@ return-void
 :nem_aa_turn
 const/4 v5, 0x0
 const/4 v6, 0x0
-invoke-virtual/range {v0 .. v9}, Lcom/hkmc/cluster/NavigationCluster;->updateTBTInfo(IIFFIIIII)V
+invoke-static/range {v0 .. v9}, Lepp/ArHud;->update(Lcom/hkmc/cluster/NavigationCluster;IIFFIIIII)V
 invoke-direct {p0}, Lcom/google/android/projection/sink/navigation/GpmNaviTBTManager;->sendHudList()V
 invoke-direct {p0}, Lcom/google/android/projection/sink/navigation/GpmNaviTBTManager;->sendHudDist()V
 A sendRemain()V 172
@@ -2883,6 +2883,445 @@ N Lepp/Nav; epp/Nav.smali 85
     return-void
 .end method
 
+N Lepp/ArHud; epp/ArHud.smali 438
+.class public final Lepp/ArHud;
+.super Ljava/lang/Object;
+.source "ArHud.java"
+
+
+# static fields
+.field private static final GUIDE_METERS:F = 457.0f
+
+
+# direct methods
+.method private constructor <init>()V
+    .registers 1
+
+    .line 16
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    return-void
+.end method
+
+.method private static convert(IF)I
+    .registers 11
+
+    const/16 v0, 0x51
+
+    const/16 v1, 0x5a
+
+    if-eq p0, v0, :cond_7c
+
+    const/16 v0, 0x52
+
+    const/16 v2, 0x10e
+
+    if-eq p0, v0, :cond_79
+
+    const/16 v0, 0x90
+
+    const/16 v3, 0x2d
+
+    const/16 v4, 0xd
+
+    if-eq p0, v0, :cond_76
+
+    const/16 v0, 0x91
+
+    const/16 v5, 0x13b
+
+    if-eq p0, v0, :cond_73
+
+    const/16 v0, 0xad
+
+    const/16 v6, 0x19
+
+    if-eq p0, v0, :cond_70
+
+    const/16 v0, 0xae
+
+    if-eq p0, v0, :cond_6e
+
+    const/16 v0, 0x1f
+
+    const/16 v6, 0xe1
+
+    const/16 v7, 0x87
+
+    const/4 v8, 0x0
+
+    packed-switch p0, :pswitch_data_98
+
+    const/16 v0, 0xc0
+
+    if-lt p0, v0, :cond_39
+
+    const/16 v4, 0xcb
+
+    if-gt p0, v4, :cond_39
+
+    add-int/lit8 v4, p0, -0x60
+
+    goto :goto_3a
+
+    :cond_39
+    move v4, p0
+
+    :goto_3a
+    packed-switch v4, :pswitch_data_ae
+
+    :pswitch_3d
+    const/4 p0, -0x1
+
+    return p0
+
+    :pswitch_3f
+    const/16 v1, 0x13b
+
+    goto :goto_52
+
+    :pswitch_42
+    const/16 v1, 0x10e
+
+    goto :goto_52
+
+    :pswitch_45
+    const/16 v1, 0xe1
+
+    goto :goto_52
+
+    :pswitch_48
+    const/16 v1, 0xb4
+
+    goto :goto_52
+
+    :pswitch_4b
+    const/16 v1, 0x87
+
+    goto :goto_52
+
+    :pswitch_4e
+    const/16 v1, 0x2d
+
+    goto :goto_52
+
+    :pswitch_51
+    const/4 v1, 0x0
+
+    :goto_52
+    :pswitch_52
+    if-lt p0, v0, :cond_59
+
+    const/16 p0, 0x21
+
+    const/16 v4, 0x21
+
+    goto :goto_7e
+
+    :cond_59
+    const/16 p0, 0x20
+
+    const/16 v4, 0x20
+
+    goto :goto_7e
+
+    :pswitch_5e
+    const/16 v1, 0x10e
+
+    :pswitch_60
+    const/16 v4, 0x1f
+
+    goto :goto_7e
+
+    :goto_63
+    :pswitch_63
+    const/16 v1, 0x10e
+
+    goto :goto_7e
+
+    :pswitch_66
+    const/16 v1, 0xe1
+
+    goto :goto_7e
+
+    :pswitch_69
+    const/16 v1, 0x87
+
+    goto :goto_7e
+
+    :pswitch_6c
+    const/4 v1, 0x0
+
+    goto :goto_7e
+
+    :cond_6e
+    const/16 v1, 0x10e
+
+    :cond_70
+    const/16 v4, 0x19
+
+    goto :goto_7e
+
+    :cond_73
+    :pswitch_73
+    const/16 v1, 0x13b
+
+    goto :goto_7e
+
+    :cond_76
+    :pswitch_76
+    const/16 v1, 0x2d
+
+    goto :goto_7e
+
+    :cond_79
+    const/16 v4, 0x12
+
+    goto :goto_63
+
+    :cond_7c
+    const/16 v4, 0x11
+
+    :goto_7e
+    :pswitch_7e
+    const/high16 p0, 0x41200000    # 10.0f
+
+    mul-float p1, p1, p0
+
+    const p0, 0x43e48000    # 457.0f
+
+    div-float/2addr p1, p0
+
+    float-to-int p0, p1
+
+    const/4 p1, 0x1
+
+    if-ge p0, p1, :cond_8b
+
+    const/4 p0, 0x1
+
+    :cond_8b
+    const/16 p1, 0x9
+
+    if-le p0, p1, :cond_91
+
+    const/16 p0, 0x9
+
+    :cond_91
+    shl-int/lit8 p1, v4, 0x10
+
+    shl-int/lit8 v0, v1, 0x4
+
+    or-int/2addr p1, v0
+
+    or-int/2addr p0, p1
+
+    return p0
+
+    :pswitch_data_98
+    .packed-switch 0x41
+        :pswitch_6c
+        :pswitch_76
+        :pswitch_7e
+        :pswitch_69
+        :pswitch_66
+        :pswitch_63
+        :pswitch_73
+        :pswitch_5e
+        :pswitch_60
+    .end packed-switch
+
+    :pswitch_data_ae
+    .packed-switch 0x60
+        :pswitch_51
+        :pswitch_4e
+        :pswitch_3d
+        :pswitch_52
+        :pswitch_4b
+        :pswitch_3d
+        :pswitch_48
+        :pswitch_3d
+        :pswitch_45
+        :pswitch_42
+        :pswitch_3d
+        :pswitch_3f
+    .end packed-switch
+.end method
+
+.method private static meters(FI)F
+    .registers 4
+
+    .line 37
+    invoke-static {p0}, Ljava/lang/Float;->isNaN(F)Z
+
+    move-result v0
+
+    const/high16 v1, -0x40800000    # -1.0f
+
+    if-nez v0, :cond_3b
+
+    invoke-static {p0}, Ljava/lang/Float;->isInfinite(F)Z
+
+    move-result v0
+
+    if-nez v0, :cond_3b
+
+    const/4 v0, 0x0
+
+    cmpg-float v0, p0, v0
+
+    if-gez v0, :cond_14
+
+    goto :goto_3b
+
+    :cond_14
+    if-eqz p1, :cond_33
+
+    const/4 v0, 0x1
+
+    if-eq p1, v0, :cond_2f
+
+    const/4 v0, 0x2
+
+    if-eq p1, v0, :cond_2b
+
+    const/4 v0, 0x3
+
+    if-eq p1, v0, :cond_27
+
+    const/4 v0, 0x4
+
+    if-eq p1, v0, :cond_23
+
+    return v1
+
+    :cond_23
+    const p1, 0x3f6a161e    # 0.9144f
+
+    goto :goto_31
+
+    :cond_27
+    const p1, 0x3e9c0ebf    # 0.3048f
+
+    goto :goto_31
+
+    :cond_2b
+    const p1, 0x44c92b02
+
+    goto :goto_31
+
+    :cond_2f
+    const/high16 p1, 0x447a0000    # 1000.0f
+
+    :goto_31
+    mul-float p0, p0, p1
+
+    .line 47
+    :cond_33
+    invoke-static {p0}, Ljava/lang/Float;->isInfinite(F)Z
+
+    move-result p1
+
+    if-eqz p1, :cond_3a
+
+    goto :goto_3b
+
+    :cond_3a
+    move v1, p0
+
+    :cond_3b
+    :goto_3b
+    return v1
+.end method
+
+.method public static update(Lcom/hkmc/cluster/NavigationCluster;IIFFIIIII)V
+    .registers 20
+
+    move v0, p1
+
+    const/16 v1, 0x40
+
+    if-lt v0, v1, :cond_3b
+
+    if-nez p5, :cond_3b
+
+    move v4, p4
+
+    move/from16 v7, p7
+
+    .line 21
+    invoke-static {p4, v7}, Lepp/ArHud;->meters(FI)F
+
+    move-result v1
+
+    const/4 v2, 0x0
+
+    cmpl-float v2, v1, v2
+
+    if-lez v2, :cond_3e
+
+    const v2, 0x43e48000    # 457.0f
+
+    cmpg-float v2, v1, v2
+
+    if-gtz v2, :cond_3e
+
+    .line 23
+    invoke-static {p1, v1}, Lepp/ArHud;->convert(IF)I
+
+    move-result v1
+
+    if-ltz v1, :cond_3e
+
+    shr-int/lit8 v2, v1, 0x10
+
+    shr-int/lit8 v0, v1, 0x4
+
+    and-int/lit16 v0, v0, 0x1ff
+
+    int-to-float v3, v0
+
+    and-int/lit8 v0, v1, 0xf
+
+    mul-int/lit8 v8, v0, 0xa
+
+    const/4 v9, 0x0
+
+    const/4 v5, 0x0
+
+    const/4 v6, 0x0
+
+    move-object v0, p0
+
+    move v1, v2
+
+    move v2, v5
+
+    move v4, p4
+
+    move v5, v6
+
+    move/from16 v6, p6
+
+    move/from16 v7, p7
+
+    .line 25
+    invoke-virtual/range {v0 .. v9}, Lcom/hkmc/cluster/NavigationCluster;->updateTBTInfo(IIFFIIIII)V
+
+    return-void
+
+    :cond_3b
+    move v4, p4
+
+    move/from16 v7, p7
+
+    .line 31
+    :cond_3e
+    invoke-virtual/range {p0 .. p9}, Lcom/hkmc/cluster/NavigationCluster;->updateTBTInfo(IIFFIIIII)V
+
+    return-void
+.end method
+
 D Lcom/google/android/projection/proto/Protos$NavigationNextTurnEvent$NextTurnEnum;
 D Lcom/google/android/projection/proto/Protos$NavigationNextTurnEvent$TurnSide;
 D Lcom/google/android/projection/proto/Protos$NavigationStatusService$InstrumentClusterType;
@@ -3052,3 +3491,8 @@ R Ljava/util/Calendar; add(II)V
 R Ljava/util/Calendar; get(I)I
 R Ljava/util/Calendar; getInstance()Ljava/util/Calendar;
 R Ljava/util/Calendar; setTimeInMillis(J)V
+R Lepp/ArHud; convert(IF)I
+R Lepp/ArHud; meters(FI)F
+R Lepp/ArHud; update(Lcom/hkmc/cluster/NavigationCluster;IIFFIIIII)V
+R Ljava/lang/Float; isInfinite(F)Z
+R Ljava/lang/Float; isNaN(F)Z
