@@ -24,6 +24,20 @@ public final class ArHud {
     private static final long DEDUPE_MS = 200L;
     private static final Object LOCK = new Object();
 
+    private static Object lastManeuver;
+
+    private static Thread worker;
+    private static NavigationCluster gCluster;
+    private static boolean gActive;
+    private static int gType, gSide, gAngle, gCombi, gUnit;
+    private static float gMeters, gRate;
+    private static long gUpdateAt;
+
+    private static NavigationCluster lCluster;
+    private static int lType, lSide, lCombi, lUnit, lBar;
+    private static float lDirection, lDistance;
+    private static long lAt;
+
     private ArHud() {}
 
     /** Called by DiPO in place of e/v.a(v): remembers the current maneuver and returns its iAP2 type (DM). */
@@ -126,5 +140,183 @@ public final class ArHud {
                 type = icon >= 192 ? 33 : 32;
         }
         return (type << 16) | (angle << 4);
+    }
+
+    private static int sideStreets(Object maneuver) {
+        if (maneuver == null || intField(maneuver, "DS", 0) != 0) return 0;
+        int[] angles = intArrayField(maneuver, "DT");
+        int exit = intField(maneuver, "DU", 0);
+        if ((angles == null || angles.length == 0) && exit == 0) return 0;
+        int mask = 0;
+        if (angles != null)
+            for (int angle : angles)
+                mask |= sideBit(angle);
+        mask |= sideBit(exit);
+        return mask;
+    }
+
+    /** One bit per 22.5 degree road sector; bit 0 is ahead, 1..7 right, 8..14 left, approach omitted. */
+    private static int sideBit(int angle) {
+        int a = angle % 360;
+        if (a > 180) a -= 360;
+        if (a <= -180) a += 360;
+        if (a >= -12 && a <= 12) return 1;
+        if (a > 12 && a < 169) {
+            int i = (int) ((a - 12f) / 22.5f);
+            if (i > 6) i = 6;
+            return 1 << (1 + i);
+        }
+        if (a < -12 && a > -169) {
+            int shifted = 360 + a;
+            int i = (int) ((shifted - 192f) / 22.5f);
+            if (i < 0) i = 0;
+            if (i > 6) i = 6;
+            return 1 << (8 + i);
+        }
+        return 0;
+    }
+
+    private static Field field(Object o, String name) {
+        if (o == null) return null;
+        try {
+            Field f = o.getClass().getDeclaredField(name);
+            f.setAccessible(true);
+            return f;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private static int intField(Object o, String name, int fallback) {
+        Field f = field(o, name);
+        if (f == null) return fallback;
+        try {
+            return f.getInt(o);
+        } catch (Exception e) {
+            return fallback;
+        }
+    }
+
+    private static int[] intArrayField(Object o, String name) {
+        Field f = field(o, name);
+        if (f == null) return null;
+        try {
+            return (int[]) f.get(o);
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private static long nowMs() {
+        return System.nanoTime() / 1000000L;
+    }
+
+    private static boolean same(int t, int side, float dir, float dist, int unit, int bar) {
+        return lAt != 0 && lType == t && lSide == side && lUnit == unit && lBar == bar
+                && Float.compare(lDirection, dir) == 0 && Float.compare(lDistance, dist) == 0;
+    }
+
+    private static boolean duplicate(NavigationCluster c, int t, int side, float dir, float dist, int unit, int bar,
+            long now) {
+        synchronized (LOCK) {
+            return lCluster == c && lAt != 0 && now - lAt < DEDUPE_MS && same(t, side, dir, dist, unit, bar);
+        }
+    }
+
+    private static void noteSent(NavigationCluster c, int t, int side, float dir, float dist, int unit, int bar,
+            long now) {
+        synchronized (LOCK) {
+            lCluster = c; lType = t; lSide = side; lDirection = dir; lDistance = dist; lUnit = unit; lBar = bar;
+            lAt = now;
+        }
+    }
+
+    private static void sendNative(NavigationCluster c, int type, int side, int angle, float distance, int combi,
+            int unit, int bar, long now) {
+        if (duplicate(c, type, side, angle, distance, unit, bar, now)) return;
+        c.updateTBTInfo(type, side, angle, distance, 0, combi, unit, bar, 0);
+        noteSent(c, type, side, angle, distance, unit, bar, now);
+    }
+
+    private static void sendPass(NavigationCluster c, int type, int side, float direction, float distance,
+            int distanceError, int combi, int unit, int bar, int barError, long now) {
+        if (duplicate(c, type, side, direction, distance, unit, bar, now)) return;
+        c.updateTBTInfo(type, side, direction, distance, distanceError, combi, unit, bar, barError);
+        noteSent(c, type, side, direction, distance, unit, bar, now);
+    }
+
+    private static void startGlide(NavigationCluster c, int type, int side, int angle, int combi, int unit,
+            float meters, long now) {
+        synchronized (LOCK) {
+            if (gActive && gType == type && gAngle == angle && gSide == side && gCombi == combi && gUnit == unit) {
+                float dt = (now - gUpdateAt) / 1000f;
+                if (dt >= 0.15f) {
+                    float rate = (gMeters - meters) / dt;
+                    if (rate >= 0f && rate <= 90f) gRate = gRate == 0f ? rate : gRate * 0.5f + rate * 0.5f;
+                    else gRate = rate > 90f ? 90f : 0f;
+                }
+            } else {
+                gRate = 0f;
+            }
+            gCluster = c; gType = type; gSide = side; gAngle = angle; gCombi = combi; gUnit = unit;
+            gMeters = meters; gUpdateAt = now; gActive = true;
+            if (worker == null) {
+                worker = new Thread(new Runnable() {
+                    public void run() {
+                        glideLoop();
+                    }
+                }, "epp-glide");
+                worker.setDaemon(true);
+                worker.start();
+            }
+        }
+    }
+
+    private static void stopGlide() {
+        synchronized (LOCK) {
+            gActive = false;
+            gRate = 0f;
+        }
+    }
+
+    private static void glideLoop() {
+        while (true) {
+            try {
+                Thread.sleep(GLIDE_MS);
+            } catch (InterruptedException e) {
+                return;
+            }
+            glideTick();
+        }
+    }
+
+    private static void glideTick() {
+        long now = nowMs();
+        NavigationCluster c;
+        int type, side, angle, combi, unit, outBar;
+        float distance;
+        synchronized (LOCK) {
+            if (!gActive) return;
+            long age = now - gUpdateAt;
+            if (age > MAX_AGE_MS) {
+                gActive = false;
+                Gate.publishBar(0);
+                return;
+            }
+            if (gRate <= 0f) return;
+            float dt = Math.min(age / 1000f, 1.5f);
+            float m = gMeters - gRate * dt;
+            if (m < 0f) m = 0f;
+            distance = Gate.roundDistance(fromMeters(m, gUnit), gUnit);
+            outBar = barFor(m);
+            if (Float.isNaN(distance)) return;
+            c = gCluster;
+            if (c == lCluster && same(gType, gSide, gAngle, distance, gUnit, outBar)) return;
+            type = gType; side = gSide; angle = gAngle; combi = gCombi; unit = gUnit;
+            // serialized under LOCK so a clear/pass-through cannot interleave
+            c.updateTBTInfo(type, side, angle, distance, 0, combi, unit, outBar, 0);
+            noteSent(c, type, side, angle, distance, unit, outBar, now);
+            Gate.publishBar(outBar);
+        }
     }
 }

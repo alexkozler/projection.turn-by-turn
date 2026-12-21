@@ -34,8 +34,8 @@ STATIC_CALL = "invoke-static/range {v0 .. v9}, Lepp/ArHud;->update(Lcom/hkmc/clu
 VIRTUAL_CALL_RE = re.compile(r"invoke-virtual/range \{v0 \.\. v9\}, Lcom/hkmc/cluster/NavigationCluster;->updateTBTInfo\(IIFFIIIII\)V")
 
 # Increment when native/ar/ArHud.java or native/gate/Gate.java changes; rebuild both delta N blocks with the NEMESIS porter.
-AR_HUD_SHA256 = "ea5247cfafdeb0573658e89eb21c8c495644497efc5645d7a7bbf8eeb9100ea2"
-GATE_SHA256 = "9ea579b7b0380c05244bebc8a5c7893325c0851a3659ce8d8e0b0bf2503f6948"
+AR_HUD_SHA256 = "93d00cc75003260930f2645da406fb0400d97e8c2250127bf43ac1f8f6ee2348"
+GATE_SHA256 = "7caf7c7a20648d7f61334af5217f0ba6917c744920b809e025bd04e3481d47d4"
 
 JAVA_STUB = """package com.hkmc.cluster;
 public class NavigationCluster {
@@ -88,6 +88,13 @@ public final class ArHudTest {
     }
     static void same(float got, float want, String why) {
         if (Float.compare(got, want) != 0) throw new AssertionError(why + ": got " + got + " want " + want);
+    }
+    static void approx(float got, float want, String why) {
+        if (Math.abs(got - want) > 0.001f) throw new AssertionError(why + ": got " + got + " want " + want);
+    }
+    static final class FakeManeuver {
+        private int DM = 67, DS = 0, DU = -90;
+        private int[] DT = {90};
     }
     static void rounding() throws Exception {
         setStep(0);
@@ -151,7 +158,20 @@ public final class ArHudTest {
         passed(67, 65535, 12.5f, Float.POSITIVE_INFINITY, 0, 7, 0, 32, -2);
         passed(67, 65535, 12.5f, -1f, 0, 7, 0, 32, -2);
         passed(67, 65535, 12.5f, 100f, 0, 7, 5, 32, -2);
-        try { rounding(); } catch (Exception e) { throw new RuntimeException(e); }
+        try {
+            rounding();
+            Field off = Gate.class.getDeclaredField("OFFSET_M");
+            off.setAccessible(true);
+            off.setFloat(null, -15.24f);
+            call(67, 65535, 12.5f, 100f, 0, 7, 0, 32, -2);
+            approx(c.distance, 84.76f, "offset -50 ft");
+            off.setFloat(null, 0f);
+        } catch (Exception e) { throw new RuntimeException(e); }
+        FakeManeuver m = new FakeManeuver();
+        if (ArHud.a(m) != 67) throw new AssertionError("a(Maneuver) did not return DM");
+        call(67, 65535, 12.5f, 100f, 0, 7, 0, 32, -2);
+        if (c.side != ((1 << 4) | (1 << 11))) throw new AssertionError("sideStreets=" + c.side);
+        ArHud.a(null);
         System.out.println("ArHudTest ok");
     }
 }
@@ -270,7 +290,7 @@ def main():
         try:
             hb = added_method(text, hud_sig)
             hjoined = "\n".join(hb)
-            if hjoined.count("Lepp/Gate;->roundDistance(FI)F") != 1 or "updateTBTSubInfo2C" not in hjoined:
+            if hjoined.count("Lepp/Gate;->adjustDistance(FI)F") != 1 or "updateTBTSubInfo2C" not in hjoined:
                 failed = True
                 print("FAIL %s %s does not round its distance" % (name, hud_sig))
             else:
@@ -293,6 +313,13 @@ def main():
         except ValueError as e:
             failed = True
             print("FAIL %s delta method block: %s" % (name, e))
+
+    navi = (ROOT / "files/porter/delta/HKMC_Navi_ExSL.delta").read_text(encoding="utf-8")
+    if "N Lepp/Trap; epp/Trap.smali " not in navi or "Lepp/Trap;->update(Lcom/hkmc/cluster/NavigationCluster;Lcom/hkmc/cluster/NavigationCluster$NaviTbtTrapInfo;)V" not in navi:
+        failed = True
+        print("FAIL Navi delta lacks the trap-frame overlay wrapper")
+    else:
+        print("ok   Navi wraps trap frames with Lepp/Trap")
 
     if len(blocks) == 2 and blocks["DiPO"] != blocks["GPM"]:
         failed = True

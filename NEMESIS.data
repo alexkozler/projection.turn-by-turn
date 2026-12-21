@@ -4,14 +4,15 @@ id=projection.turn-by-turn
 name=Turn-by-Turn Navigation Projection
 favicon=files/icon.png
 type=application
-package-version=1.3.6
+package-version=1.4.0
 short-desc="CarPlay and Android Auto directions on the cluster and HUD."
 detailed-desc="Turn-by-Turn Navigation Projection:
 - Next turn, distance, lanes and arrival on the cluster and HUD
 - Optional rounding of shown feet/metres to the nearest 5 or 10
+- Optional turn distance offset of -50, -25, +25 or +50 feet
 - From CarPlay and Android Auto navigation
 Needs Wireless CarPlay and Improved Android Auto."
-changelog="Optional rounding of shown feet/metres to the nearest 5 or 10"
+changelog="Smooth AR turns, road edges and distance offset"
 os=any
 models=any
 depends=usb-handler@>=1.17.2,projection.carplay-aa@>=1.0.0,!enhanced.projection@<=3.99
@@ -40,8 +41,12 @@ postuninstall=scripts/postun.sh
 ;   icon codes (64 and up) that draw on the cluster and HUD turn list. epp/ArHud.update wraps NavigationCluster.
 ;   updateTBTInfo in DiPO e/u.a and GPM GpmNaviTBTManager.updateTBTInfo: within 457 m a supported projection icon
 ;   becomes the native type (TURN 13 with its 45-degree angle, U_TURN 31, EXIT_RIGHT/LEFT 17/18, FORK_2 25,
-;   roundabouts 32/33) with side streets 0 and the car's 90..10 distance bar; everything else passes through.
+;   roundabouts 32/33) with the car's 90..10 distance bar; everything else passes through. CarPlay junction angles
+;   (e/v DT/DU) become the 16-bit sideStreet road bits for TURN; tbt_offset shifts the shown/animated distance;
+;   native frames are re-sent at 4 Hz with an interpolated countdown. DiPO remembers the current e/v via ArHud.a().
 ;   The HUD turn list (updateTPTurnListNew) keeps the projection icons. ArHud.smali is ArHud.java built as Gate's is.
+;   Trap frames: epp/Trap wraps HKMC_Navi_ExSL e/a.d and message/a.i; while ArHud's bar is fresh (/data/nemesis/epp/tbt/bar),
+;   Navi overrides only barGraphLevel and re-sends its cached trap frame, keeping the native speed limit.
 ;   0 m converts too (1.3.5): the stock 260507 nav (libExSLNavi Navi::CLUSTER::Turn) keeps the native type with bar
 ;   10 at the turn point while its junction guidance is active; its angles, U-turn/fork/exit/roundabout types and
 ;   bar max(1, remain*10/window)*10 match ArHud.
