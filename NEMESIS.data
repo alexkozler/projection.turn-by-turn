@@ -7,9 +7,8 @@ type=application
 package-version=1.4.0
 short-desc="CarPlay and Android Auto directions on the cluster and HUD."
 detailed-desc="Turn-by-Turn Navigation Projection:
-- Next turn, distance, lanes and arrival on the cluster and HUD
-- Optional rounding of shown feet/metres to the nearest 5 or 10
-- Optional turn distance offset of -50, -25, +25 or +50 feet
+- Turn, distance, lanes and arrival on cluster and HUD
+- Optional rounding and -50/-25/+25/+50 ft turn distance offset
 - From CarPlay and Android Auto navigation
 Needs Wireless CarPlay and Improved Android Auto."
 changelog="Smooth AR turns, road edges and distance offset"
@@ -42,8 +41,9 @@ postuninstall=scripts/postun.sh
 ;   updateTBTInfo in DiPO e/u.a and GPM GpmNaviTBTManager.updateTBTInfo: within 457 m a supported projection icon
 ;   becomes the native type (TURN 13 with its 45-degree angle, U_TURN 31, EXIT_RIGHT/LEFT 17/18, FORK_2 25,
 ;   roundabouts 32/33) with the car's 90..10 distance bar; everything else passes through. CarPlay junction angles
-;   (e/v DT/DU) become the 16-bit sideStreet road bits for TURN; tbt_offset shifts the shown/animated distance;
-;   native frames are re-sent at 4 Hz with an interpolated countdown. DiPO remembers the current e/v via ArHud.a().
+;   (e/v DT/DU, handed over by e/v.eppRemember) become the 16-bit sideStreet road bits for TURN; tbt_offset shifts the
+;   shown distance. Turn frames use the stock navigation's distance steps and go out only when they change, and
+;   ArHud.subInfo wraps updateTBTSubInfo to carry the turn's angle, as the stock navigation does.
 ;   The HUD turn list (updateTPTurnListNew) keeps the projection icons. ArHud.smali is ArHud.java built as Gate's is.
 ;   Trap frames: epp/Trap wraps HKMC_Navi_ExSL e/a.d and message/a.i; while ArHud's bar is fresh (/data/nemesis/epp/tbt/bar),
 ;   Navi overrides only barGraphLevel and re-sends its cached trap frame, keeping the native speed limit.

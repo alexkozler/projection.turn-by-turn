@@ -1,77 +1,89 @@
 package epp;
 
+import android.util.Log;
+
 import com.hkmc.cluster.NavigationCluster;
 
-import java.lang.reflect.Field;
+import java.util.Arrays;
 
 /**
  * AR HUD translation for projected CarPlay and Android Auto turns, in each app it patches (DiPO, GPM).
  *
  * The car's AR HUD only animates the cluster's native Navigation.DisplayType values near a maneuver; projection
- * icon codes (64 and up) draw on the cluster and HUD turn list only. This wraps NavigationCluster.updateTBTInfo:
+ * icon codes (64 and up) draw on the cluster and HUD turn list only. update() wraps NavigationCluster.updateTBTInfo:
  * within 457 m a supported projection icon becomes the native type with its 45-degree angle, the junction roads
- * CarPlay supplied (sideStreet), the configured distance offset and the car's distance bar; everything else passes
- * through with all nine original arguments. Callers gate tbt().
+ * CarPlay supplied (sideStreet), the configured distance offset and the car's distance bar. Callers gate tbt().
  *
- * Native conversions are also re-sent at 4 Hz with an interpolated countdown so the cluster keeps animating between
- * the phone's one-per-second updates. A DiPO call into a(Object) remembers the current iAP2 maneuver, from which the
- * junction angles are read reflectively; Android Auto has no junction geometry and sends side streets 0.
+ * The frames follow the stock navigation's (docs/ar-hud-mapping.md section 13): its distance steps, a turn frame only
+ * when something in it changed, no bar away from a turn, and the turn's angle in the sub-info frame. Android Auto has
+ * no junction geometry and sends side streets 0.
  */
 public final class ArHud {
     private static final float GUIDE_METERS = 457f;
-    private static final long GLIDE_MS = 250L;
-    private static final long MAX_AGE_MS = 1500L;
-    private static final long DEDUPE_MS = 200L;
-    private static final Object LOCK = new Object();
 
-    private static Object lastManeuver;
+    private static int junction, exit;
+    private static int[] roads;
 
-    private static Thread worker;
-    private static NavigationCluster gCluster;
-    private static boolean gActive;
-    private static int gType, gSide, gAngle, gCombi, gUnit;
-    private static float gMeters, gRate;
-    private static long gUpdateAt;
-
-    private static NavigationCluster lCluster;
-    private static int lType, lSide, lCombi, lUnit, lBar;
-    private static float lDirection, lDistance;
-    private static long lAt;
+    /** The last native turn frame; turnOn is the cluster it went to, null while no native turn is shown. */
+    private static NavigationCluster turnOn;
+    private static int lType, lSide, lAngle, lCombi, lUnit, lBar;
+    private static float lDistance;
 
     private ArHud() {}
 
-    /** Called by DiPO in place of e/v.a(v): remembers the current maneuver and returns its iAP2 type (DM). */
-    public static int a(Object maneuver) {
-        lastManeuver = maneuver;
-        return intField(maneuver, "DM", 0);
+    /**
+     * The current iAP2 maneuver, from DiPO's e/v.eppRemember: junction type, the other roads' angles, exit angle.
+     * shortcut: the stock parser keeps only the last of several road angles, collect them in e/v once the HUD is
+     * shown to draw roads at all.
+     */
+    public static synchronized void remember(int junctionType, int[] roadAngles, int exitAngle) {
+        junction = junctionType;
+        roads = roadAngles;
+        exit = exitAngle;
     }
 
-    public static void update(NavigationCluster cluster, int type, int sideStreet, float direction, float distance,
-            int distanceError, int combiSideStreet, int unit, int bar, int barError) {
-        long now = nowMs();
-        float shown = distanceError == 0 ? Gate.adjustDistance(distance, unit) : distance;
-        if (type >= 64 && distanceError == 0) {
-            float meters = meters(distance, unit);
-            if (meters >= 0f && meters <= GUIDE_METERS) {
-                int kind = kind(type);
-                if (kind >= 0) {
-                    int nativeType = kind >> 16;
-                    int angle = (kind >> 4) & 0x1ff;
-                    int sides = nativeType == 13 ? sideStreets(lastManeuver) : 0;
-                    float adjusted = meters + Gate.offsetMeters();
-                    if (adjusted < 0f) adjusted = 0f;
-                    int outBar = barFor(adjusted);
-                    Gate.publishBar(outBar);
-                    sendNative(cluster, nativeType, sides, angle, shown, combiSideStreet, unit, outBar, now);
-                    startGlide(cluster, nativeType, sides, angle, combiSideStreet, unit, adjusted, now);
-                    return;
-                }
-            }
+    public static synchronized void update(NavigationCluster cluster, int type, int sideStreet, float direction,
+            float distance, int distanceError, int combiSideStreet, int unit, int bar, int barError) {
+        float meters = distanceError == 0 ? meters(distance, unit) : -1f;
+        float shown = meters >= 0f ? Gate.adjustDistance(distance, unit) : distance;
+        int kind = type >= 64 && meters >= 0f && meters <= GUIDE_METERS ? kind(type) : -1;
+        if (kind < 0) {
+            if (turnOn != null) Gate.publishBar(0);
+            turnOn = null;
+            if (meters >= 0f && (unit == 1 || unit == 2)) shown = tenths(shown);
+            cluster.updateTBTInfo(type, sideStreet, direction, shown, distanceError, combiSideStreet, unit, bar,
+                    bar == 0 ? -1 : barError);
+            return;
         }
-        stopGlide();
-        Gate.publishBar(0);
-        sendPass(cluster, type, sideStreet, direction, shown, distanceError, combiSideStreet, unit, bar, barError,
-                now);
+        int nativeType = kind >> 16;
+        int angle = (kind >> 4) & 0x1ff;
+        int side = nativeType == 13 && Gate.sides() ? sideStreets() : 0;
+        int outBar = barFor(distance == 0f ? 0f : Math.max(0f, meters + Gate.offsetMeters()));
+        shown = step(shown, unit);
+        Gate.publishBar(outBar); // every phone update, sent or not: it keeps the trap overlay's lease fresh
+        boolean sameTurn = cluster == turnOn && nativeType == lType && angle == lAngle && side == lSide;
+        if (sameTurn && shown == lDistance && unit == lUnit && outBar == lBar && combiSideStreet == lCombi) return;
+        if (!sameTurn)
+            Log.i("EPP-TBT", "turn type=" + nativeType + " angle=" + angle + " sides=" + Gate.sides()
+                    + " junction=" + junction + " roads=" + Arrays.toString(roads) + " exit=" + exit
+                    + " mask=0x" + Integer.toHexString(side));
+        cluster.updateTBTInfo(nativeType, side, angle, shown, 0, combiSideStreet, unit, outBar, 0);
+        turnOn = cluster;
+        lType = nativeType;
+        lSide = side;
+        lAngle = angle;
+        lDistance = shown;
+        lCombi = combiSideStreet;
+        lUnit = unit;
+        lBar = outBar;
+    }
+
+    /** Wraps NavigationCluster.updateTBTSubInfo: the stock navigation sends a shown turn's angle as the compass. */
+    public static synchronized void subInfo(NavigationCluster cluster, float distance, int distanceError, int unit,
+            int hours, int minutes, int timeType, int timeFormat, float compass, int compassError, int estPoint) {
+        boolean turn = cluster == turnOn;
+        cluster.updateTBTSubInfo(distance, distanceError, unit, hours, minutes, timeType, timeFormat,
+                turn ? lAngle : compass, turn ? 0 : compassError, estPoint);
     }
 
     /** Cluster distance units: 0 metres, 1 km, 2 miles, 3 feet, 4 yards. */
@@ -89,15 +101,19 @@ public final class ArHud {
         return Float.isInfinite(meters) ? -1f : meters;
     }
 
-    private static float fromMeters(float meters, int unit) {
-        switch (unit) {
-            case 0: return meters;
-            case 1: return meters / 1000f;
-            case 2: return meters / 1609.344f;
-            case 3: return meters / 0.3048f;
-            case 4: return meters / 0.9144f;
-            default: return Float.NaN;
-        }
+    /**
+     * The stock navigation's display steps: nearest tenth of a mile or km; feet down to 50s, to 10s below 50.
+     * Metres and yards go down to 10s, a guess: only a US car was captured.
+     */
+    private static float step(float distance, int unit) {
+        if (unit == 1 || unit == 2) return tenths(distance);
+        float step = unit == 3 && distance >= 50f ? 50f : 10f;
+        return (float) Math.floor(distance / step) * step;
+    }
+
+    /** The cluster service cuts tenths off instead of rounding: 0.28 mi would go out as 0.2. */
+    private static float tenths(float distance) {
+        return Math.round(distance * 10f) / 10f;
     }
 
     private static int barFor(float meters) {
@@ -142,20 +158,19 @@ public final class ArHud {
         return (type << 16) | (angle << 4);
     }
 
-    private static int sideStreets(Object maneuver) {
-        if (maneuver == null || intField(maneuver, "DS", 0) != 0) return 0;
-        int[] angles = intArrayField(maneuver, "DT");
-        int exit = intField(maneuver, "DU", 0);
-        if ((angles == null || angles.length == 0) && exit == 0) return 0;
-        int mask = 0;
-        if (angles != null)
-            for (int angle : angles)
-                mask |= sideBit(angle);
-        mask |= sideBit(exit);
+    private static int sideStreets() {
+        if (junction != 0 || (roads == null || roads.length == 0) && exit == 0) return 0;
+        int mask = sideBit(exit);
+        if (roads != null)
+            for (int road : roads)
+                mask |= sideBit(road);
         return mask;
     }
 
-    /** One bit per 22.5 degree road sector; bit 0 is ahead, 1..7 right, 8..14 left, approach omitted. */
+    /**
+     * Working bit layout: bit 0 ahead (within 12 deg), 1..7 right (12..169 deg in 22.5 deg sectors), 8..14 left
+     * (192..349 deg), approach omitted. Behind tbt_sides: nothing captured so far shows the HUD drawing these.
+     */
     private static int sideBit(int angle) {
         int a = angle % 360;
         if (a > 180) a -= 360;
@@ -174,149 +189,5 @@ public final class ArHud {
             return 1 << (8 + i);
         }
         return 0;
-    }
-
-    private static Field field(Object o, String name) {
-        if (o == null) return null;
-        try {
-            Field f = o.getClass().getDeclaredField(name);
-            f.setAccessible(true);
-            return f;
-        } catch (Exception e) {
-            return null;
-        }
-    }
-
-    private static int intField(Object o, String name, int fallback) {
-        Field f = field(o, name);
-        if (f == null) return fallback;
-        try {
-            return f.getInt(o);
-        } catch (Exception e) {
-            return fallback;
-        }
-    }
-
-    private static int[] intArrayField(Object o, String name) {
-        Field f = field(o, name);
-        if (f == null) return null;
-        try {
-            return (int[]) f.get(o);
-        } catch (Exception e) {
-            return null;
-        }
-    }
-
-    private static long nowMs() {
-        return System.nanoTime() / 1000000L;
-    }
-
-    private static boolean same(int t, int side, float dir, float dist, int unit, int bar) {
-        return lAt != 0 && lType == t && lSide == side && lUnit == unit && lBar == bar
-                && Float.compare(lDirection, dir) == 0 && Float.compare(lDistance, dist) == 0;
-    }
-
-    private static boolean duplicate(NavigationCluster c, int t, int side, float dir, float dist, int unit, int bar,
-            long now) {
-        synchronized (LOCK) {
-            return lCluster == c && lAt != 0 && now - lAt < DEDUPE_MS && same(t, side, dir, dist, unit, bar);
-        }
-    }
-
-    private static void noteSent(NavigationCluster c, int t, int side, float dir, float dist, int unit, int bar,
-            long now) {
-        synchronized (LOCK) {
-            lCluster = c; lType = t; lSide = side; lDirection = dir; lDistance = dist; lUnit = unit; lBar = bar;
-            lAt = now;
-        }
-    }
-
-    private static void sendNative(NavigationCluster c, int type, int side, int angle, float distance, int combi,
-            int unit, int bar, long now) {
-        if (duplicate(c, type, side, angle, distance, unit, bar, now)) return;
-        c.updateTBTInfo(type, side, angle, distance, 0, combi, unit, bar, 0);
-        noteSent(c, type, side, angle, distance, unit, bar, now);
-    }
-
-    private static void sendPass(NavigationCluster c, int type, int side, float direction, float distance,
-            int distanceError, int combi, int unit, int bar, int barError, long now) {
-        if (duplicate(c, type, side, direction, distance, unit, bar, now)) return;
-        c.updateTBTInfo(type, side, direction, distance, distanceError, combi, unit, bar, barError);
-        noteSent(c, type, side, direction, distance, unit, bar, now);
-    }
-
-    private static void startGlide(NavigationCluster c, int type, int side, int angle, int combi, int unit,
-            float meters, long now) {
-        synchronized (LOCK) {
-            if (gActive && gType == type && gAngle == angle && gSide == side && gCombi == combi && gUnit == unit) {
-                float dt = (now - gUpdateAt) / 1000f;
-                if (dt >= 0.15f) {
-                    float rate = (gMeters - meters) / dt;
-                    if (rate >= 0f && rate <= 90f) gRate = gRate == 0f ? rate : gRate * 0.5f + rate * 0.5f;
-                    else gRate = rate > 90f ? 90f : 0f;
-                }
-            } else {
-                gRate = 0f;
-            }
-            gCluster = c; gType = type; gSide = side; gAngle = angle; gCombi = combi; gUnit = unit;
-            gMeters = meters; gUpdateAt = now; gActive = true;
-            if (worker == null) {
-                worker = new Thread(new Runnable() {
-                    public void run() {
-                        glideLoop();
-                    }
-                }, "epp-glide");
-                worker.setDaemon(true);
-                worker.start();
-            }
-        }
-    }
-
-    private static void stopGlide() {
-        synchronized (LOCK) {
-            gActive = false;
-            gRate = 0f;
-        }
-    }
-
-    private static void glideLoop() {
-        while (true) {
-            try {
-                Thread.sleep(GLIDE_MS);
-            } catch (InterruptedException e) {
-                return;
-            }
-            glideTick();
-        }
-    }
-
-    private static void glideTick() {
-        long now = nowMs();
-        NavigationCluster c;
-        int type, side, angle, combi, unit, outBar;
-        float distance;
-        synchronized (LOCK) {
-            if (!gActive) return;
-            long age = now - gUpdateAt;
-            if (age > MAX_AGE_MS) {
-                gActive = false;
-                Gate.publishBar(0);
-                return;
-            }
-            if (gRate <= 0f) return;
-            float dt = Math.min(age / 1000f, 1.5f);
-            float m = gMeters - gRate * dt;
-            if (m < 0f) m = 0f;
-            distance = Gate.roundDistance(fromMeters(m, gUnit), gUnit);
-            outBar = barFor(m);
-            if (Float.isNaN(distance)) return;
-            c = gCluster;
-            if (c == lCluster && same(gType, gSide, gAngle, distance, gUnit, outBar)) return;
-            type = gType; side = gSide; angle = gAngle; combi = gCombi; unit = gUnit;
-            // serialized under LOCK so a clear/pass-through cannot interleave
-            c.updateTBTInfo(type, side, angle, distance, 0, combi, unit, outBar, 0);
-            noteSent(c, type, side, angle, distance, unit, outBar, now);
-            Gate.publishBar(outBar);
-        }
     }
 }

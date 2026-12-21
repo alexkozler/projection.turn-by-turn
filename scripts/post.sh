@@ -46,4 +46,10 @@ default=0
 choices=Off|-50 ft|-25 ft|+25 ft|+50 ft
 package=projection.turn-by-turn
 applies=restart" || exit 1
+addsw tbt_sides "name=Draw Junction Roads
+summary=Draw the junction roads CarPlay supplied around the turn arrow. Experimental; needs a visual check on this car.
+default=0
+choices=Off|On
+package=projection.turn-by-turn
+applies=restart" || exit 1
 exit 0

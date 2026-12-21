@@ -161,9 +161,9 @@ Observed frames (2026-12-21 drive):
 
 ## 6. `sideStreet` (the missing road around the arrow)
 
-`epp/ArHud.update` currently always sends `sideStreet = 0`. The iPhone already
-supplies junction geometry in `DT` + `DU` (section 2), but the stock DiPO call
-arrives with `mSideStreet[0]`.
+With `tbt_sides=1`, `epp/ArHud.update` fills `sideStreet` from the iPhone's
+junction geometry (`DT` + `DU`, section 2); the stock DiPO call arrives with
+`mSideStreet[0]`.
 
 Observed raw geometry from the drive:
 
@@ -174,14 +174,21 @@ Observed raw geometry from the drive:
 | Rowlett Rd left | `[0, 90]` | `-90` | straight + right other roads; exit left |
 | Lakeview Pkwy right | `[-90, 0]` | `90` | left + straight; exit right |
 
-The cluster uses the 16-bit `sideStreet` field to draw roads around a native
-`TURN` arrow. `0` draws no roads (the bare line). `65535` requests every
-direction and is not a valid default.
+That this HUD draws roads from the 16-bit `sideStreet` field is an assumption:
+Kia's own navigation sends `0000` on every turn here (sections 11 and 13).
+`65535` requests every direction and is not a valid default.
 
-Not yet proven on this car: the exact bit-to-sector mapping. It must be
-established with a native-navigation reference capture or a parked frame test
-before shipping. Expected bit coverage: every road leaving the junction,
-including the exit road (`DU`), with no bit for the approach (incoming) road.
+The stock parser loses roads: each angle arrives as its own item and replaces
+`DT` (`e/v.a(II Object)`), so `[-90, 0]` above ends up as `[0]`.
+
+The implementation is gated by `tbt_sides` (default off) because the exact
+bit-to-sector mapping is not yet visually verified on this car. It uses a
+working hypothesis derived from the stock `Navigation$SideStreet` bit set and
+the observed angle convention: bit 0 ahead (within 12 degrees), bits 1..7 right
+(12..169 degrees in 22.5 degree sectors), bits 8..14 left (192..349 degrees),
+approach omitted. If enabled, it adds the junction angles (`DT`) and the exit
+angle (`DU`). This is not proven; a parked visual check or a Korean/other-market
+native reference is still needed.
 
 ## 7. Distance observations
 
@@ -205,11 +212,12 @@ is a public int field; the legacy 17-int overload uses index 11.
 Drive observation: **77 trap frames, all with `barGraphLevel: 0`**. Speed limits
 varied `20/30/40`. Our `TBT_INFO` frames carried bar values 90 down to 10.
 
-Open question: whether the EV6's visible bar is rendered from `TBT_INFO`'s bar
-nibble or from `TBT_TRAP_INFO`'s `barGraphLevel`. If it is the trap frame, we
-need an independent wrapper around the two `updateTBTTrapInfo` call sites in
-`HKMC_Navi_ExSL` that overlays only the bar (preserving speed limit/warnings),
-with a short-lived state file from DiPO/GPM.
+Stock-native capture (section 11) showed native navigation sending nonzero
+trap `barGraphLevel` values matching its turn-frame bar. 1.4.0 therefore wraps
+both `updateTBTTrapInfo` call sites in `HKMC_Navi_ExSL` with `epp/Trap`,
+overlaying only `barGraphLevel` while the ArHud bar lease is fresh and
+preserving the stock speed limit, units and warnings. The visible bar source
+still needs a drive confirmation.
 
 ## 9. 2026-12-21 drive capture
 
@@ -245,17 +253,14 @@ Key observations:
   native `DisplayType 8` TBT_INFO frames were sent while the route was
   active**. The earlier hypothetical "native nav overwrites the AR frame" is
   disproved by this capture.
-- The replaying rotation is therefore consistent with the 1 Hz frame cadence
-  plus duplicate/zero-distance frames. Next test: resend interpolated native
-  `TURN` frames at ~4 Hz, dedupe identical frames, and stop at 0.
+- The replaying rotation is consistent with duplicate/zero-distance frames.
+  (Resending at 4 Hz was tried next and withdrawn, section 13.)
 - `tbt_round` was off during this capture (`/data/nemesis/epp/settings` had
   only `logging=0`).
 
 ## 10. Open work
 
-1. **Smooth animation**: add a resend/glide worker (~250 ms) for native
-   conversions, dedupe identical frames, stop after maneuver/0 m. Verify on
-   the same route.
+1. **Smooth animation**: done differently, section 13.
 2. **Side streets**: add a helper on `e/v` to compute the 16-bit junction mask
    from `DT` + `DU`; confirm the bit layout against native Kia navigation or a
    parked test before shipping.
@@ -288,24 +293,58 @@ Captured the same logger path with Kia's built-in navigation guiding, in
 ## 12. 1.4.0 implementation
 
 - `Gate`: `tbt_offset` switch (`Off`, `-50 ft`, `-25 ft`, `+25 ft`, `+50 ft`),
-  `offsetDistance` / `adjustDistance`, and a 1.5 s bar lease at
-  `/data/nemesis/epp/tbt/bar` (`publishBar` / `barOverride`).
-- `ArHud`: CarPlay side streets from `e/v` `DT` + `DU` via reflection (only for
-  native `TURN`), the configured offset, a 4 Hz glide thread interpolating the
-  turn distance from consecutive samples, dedupe of repeated identical frames,
-  and bar publication while a native turn is active. `a(Object)` is called by
-  the DiPO delta instead of the stock `e/v.a(v)` synthetic getter so the current
-  maneuver is available without adding fields to `e/v`.
+  `tbt_sides` switch (`Off`, `On`; default off), `offsetDistance` /
+  `adjustDistance`, and a 2.5 s freshness bar lease at
+  `/data/nemesis/epp/tbt/bar` (`publishBar` writes a temp file and renames it;
+  `barOverride` reads it).
+- `ArHud`: the DiPO-added `e/v.eppRemember(v)` passes the junction type, road
+  angles and exit angle to `ArHud.remember` and still calls the stock synthetic
+  `v.a(v)` for the maneuver type. `ArHud` uses them for native `TURN` when
+  `Gate.sides()`, applies the configured offset, and refreshes the bar lease on
+  every phone update. Turn frames go out as in section 13.
 - `Trap` (new, Navi only): wraps `HKMC_Navi_ExSL` `e/a.d([I)V` and
   `message/a.i([B)V`, overrides only `barGraphLevel` while the bar lease is
-  fresh, caches the trap frame, and re-sends it when the bar changes or every
-  2 s; restores the native bar once the lease expires. Speed limit and warning
-  fields stay native.
+  fresh, caches both object and legacy trap frames, and re-sends them when the
+  bar changes or every 2 s; restores the native bar once the lease expires.
+  Send and cache operations share one lock; the caller's object bar is restored
+  after each send. Speed limit and warning fields stay native.
 - `scripts/post.sh` creates `/data/nemesis/epp/tbt/bar` owned by uid 1000
   (system app) mode 0644 so Navi (uid 10019) can read it.
-- `sendHudDist` in DiPO/GPM now calls `Gate.adjustDistance` so the HUD number
-  follows the offset/rounding setting; the main turn frame uses the same value.
+- `sendHudDist` in DiPO/GPM calls `Gate.adjustDistance`, so the HUD number
+  follows the offset/rounding setting. The turn frame uses the offset but the
+  stock navigation's steps instead of `tbt_round`.
+- `clearRoute` (DiPO) and `releaseGuidance` (GPM) go through `ArHud.update`, so
+  they also end the native turn state.
 
-Open verification for 1.4.0: sideStreet bit-sector mapping still needs a
-visual/parked check, the glide cadence and offset sign need a drive test, and
-the trap overlay needs a drive test with the bar visible.
+## 13. 1.4.0 drives against Kia's own navigation (2026-12-21)
+
+Two drives with the first 1.4.0 build (4 Hz resend), compared with the section
+11 capture (Kia's navigation, 15:40-15:48). Driver's report: the distance bow
+works; chevrons and HUD arrow appear suddenly instead of growing from small; no
+junction roads.
+
+| | Kia's navigation | first 1.4.0 build |
+|---|---|---|
+| `TBT_INFO` near a turn | 0.4-0.9/s, on change only, once 39 s apart | 3.8-4.7/s |
+| identical consecutive frames | 0 of 220 | 61 of 65 in one miles band |
+| distance | 0.3 mi, 0.2 mi, 900 ft, 50 ft steps, 10 ft below 50 | 322 m, 161 m, back up to 280 m, then exact feet |
+| bar away from a turn | none (`f`) | 0 |
+| `TBT_SUB_INFO` compass (byte 3) in a turn | the turn's angle (`23` left, `0b` right) | none (`3f`) |
+| `sideStreet` | `0000` on every turn | `0000` on all 606 turns |
+
+- The distance fault: the cluster service cuts tenths off, so `0.277 mi` went
+  out as `0.2` and `0.19` as `0.1`.
+- Kia rounds feet down: shown feet fit the bar's bucket in 112 of 115 frames
+  (rounding to nearest: 103).
+- `ArHud` now matches Kia's column in every row except `sideStreet`. Which row
+  causes the sudden chevrons is not known; there is no HUD firmware to read. Not
+  driven yet.
+- The junction roads were lost inside `ArHud`: either `Gate.sides()` was false or
+  a reflection call failed, both silent. The reflection is gone, and each new
+  turn logs `EPP-TBT: turn type= angle= sides= junction= roads= exit= mask=`.
+- Kia's navigation also sends functions `0x15`, `0x1c` and `0x2c` and fills all
+  three `0x02` distances; projection does not. Next suspects if the chevrons
+  still appear suddenly.
+- Parked test, not tried: `IClusterService` takes `updateNavigationTBTInfo` as
+  transaction `0x13` with nine plain ints and floats, so `service call` over adb
+  may send turn frames without a drive.

@@ -1,6 +1,7 @@
 package epp;
 
 import java.io.BufferedReader;
+import java.io.File;
 import java.io.FileReader;
 import java.io.FileOutputStream;
 
@@ -11,7 +12,8 @@ import java.io.FileOutputStream;
  * tbt_units=1|2 shows distances in kilometres or miles whatever the car's unit setting says (0 or missing: the car's),
  * tbt_roundabouts=1|2 draws Android Auto roundabouts anticlockwise or clockwise (0 or missing: the car's region),
  * tbt_round=1|2 rounds shown metre/feet distances to the nearest 5 or 10 metres/feet (0 or missing: off),
- * and tbt_offset=1..4 shifts shown turn distances by -50, -25, +25 or +50 feet (0 or missing: off).
+ * tbt_offset=1..4 shifts shown turn distances by -50, -25, +25 or +50 feet (0 or missing: off),
+ * and tbt_sides=1 draws the junction roads CarPlay supplied around TURN arrows (0 or missing: off).
  */
 public final class Gate {
     private static final boolean TBT = !"0".equals(read("tbt"));
@@ -19,6 +21,7 @@ public final class Gate {
     private static final String ROUND = read("tbt_roundabouts");
     private static int ROUND_STEP = roundStep(read("tbt_round"));
     private static float OFFSET_M = offsetStep(read("tbt_offset"));
+    private static boolean SIDES = "1".equals(read("tbt_sides"));
     private static final String BAR_FILE = "/data/nemesis/epp/tbt/bar";
 
     private Gate() {}
@@ -43,6 +46,11 @@ public final class Gate {
         return UNITS < 0 ? car : UNITS;
     }
 
+    /** Whether CarPlay junction roads are drawn around native TURN arrows (tbt_sides=1). */
+    public static boolean sides() {
+        return SIDES;
+    }
+
     /**
      * Round a distance the cluster or HUD will display in metres (0) or feet (3) to the nearest
      * tbt_round step (0 off, 5 or 10). Other units and invalid distances pass through.
@@ -63,6 +71,7 @@ public final class Gate {
     public static float offsetDistance(float distance, int unit) {
         float shift = OFFSET_M;
         if (shift == 0f || Float.isNaN(distance) || Float.isInfinite(distance) || distance < 0f) return distance;
+        if (distance == 0f) return 0f;
         switch (unit) {
             case 0: distance += shift; break;
             case 1: distance += shift / 1000f; break;
@@ -82,12 +91,22 @@ public final class Gate {
     /** Write the active AR bar for the navigation app's trap-frame overlay; bar 0 clears it. */
     public static void publishBar(int bar) {
         try {
-            FileOutputStream f = new FileOutputStream(BAR_FILE);
+            File tmp = new File(BAR_FILE + ".tmp");
+            FileOutputStream f = new FileOutputStream(tmp);
             try {
                 String s = bar + " " + (System.nanoTime() / 1000000L) + "\n";
                 f.write(s.getBytes("US-ASCII"));
             } finally {
                 f.close();
+            }
+            tmp.setReadable(true, false);
+            if (!tmp.renameTo(new File(BAR_FILE))) {
+                FileOutputStream direct = new FileOutputStream(BAR_FILE);
+                try {
+                    direct.write((bar + " " + (System.nanoTime() / 1000000L) + "\n").getBytes("US-ASCII"));
+                } finally {
+                    direct.close();
+                }
             }
         } catch (Exception e) {
             // no /data/nemesis/epp/tbt directory or an older install: the trap overlay is simply unavailable
@@ -106,7 +125,7 @@ public final class Gate {
             int bar = Integer.parseInt(l.substring(0, sp));
             long at = Long.parseLong(l.substring(sp + 1).trim());
             long now = System.nanoTime() / 1000000L;
-            if (bar <= 0 || now - at > 1500L || at - now > 2000L) return -1;
+            if (bar <= 0 || now - at > 2500L || at - now > 2500L) return -1;
             return bar;
         } catch (Exception e) {
             return -1;

@@ -108,8 +108,10 @@ if-gt p0, v0, :tbt_send
 return-void
 :tbt_send
 K d([I)V
-M 35b6d058a5075a25 - 1
-H 509 510 507 512 88658e57c9201dfa 1
+M 234d1d9cf7412e4c 0 2
+H 133 134 131 136 8e340bcdc1b2262c 1
+invoke-static {v2, v8}, Lepp/Trap;->update(Lcom/hkmc/cluster/NavigationCluster;Lcom/hkmc/cluster/NavigationCluster$NaviTbtTrapInfo;)V
+H 509 510 507 512 9c5088f1af05a6e7 1
 invoke-static {v7, v2}, Lepp/Trap;->update(Lcom/hkmc/cluster/NavigationCluster;Lcom/hkmc/cluster/NavigationCluster$NaviTbtTrapInfo;)V
 E
 C Lcom/mnsoft/navi/message/a;
@@ -144,13 +146,13 @@ if-eqz v0, :proj_go
 return-void
 :proj_go
 K i([B)V
-M 75333c70a1f7b90a - 2
-H 978 979 976 981 66b4cdbf0bc79017 1
+M 7280a221753ea326 0 2
+H 978 979 976 981 edcc09f786bc5860 1
 invoke-static {v2, v0}, Lepp/Trap;->update(Lcom/hkmc/cluster/NavigationCluster;Lcom/hkmc/cluster/NavigationCluster$NaviTbtTrapInfo;)V
-H 983 984 981 986 1fa972b303048b4b 1
+H 983 984 981 986 e7f1dd8bad8f9990 1
 invoke-static/range {v2 .. v19}, Lepp/Trap;->legacy(Lcom/hkmc/cluster/NavigationCluster;IIIIIIIIIIIIIIIII)V
 E
-N Lepp/Gate; epp/Gate.smali 912
+N Lepp/Gate; epp/Gate.smali 1021
 .class public final Lepp/Gate;
 .super Ljava/lang/Object;
 .source "Gate.java"
@@ -165,6 +167,8 @@ N Lepp/Gate; epp/Gate.smali 912
 
 .field private static ROUND_STEP:I
 
+.field private static SIDES:Z
+
 .field private static final TBT:Z
 
 .field private static final UNITS:I
@@ -176,7 +180,7 @@ N Lepp/Gate; epp/Gate.smali 912
 
     const-string v0, "tbt"
 
-    .line 17
+    .line 19
     invoke-static {v0}, Lepp/Gate;->read(Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object v0
@@ -193,7 +197,7 @@ N Lepp/Gate; epp/Gate.smali 912
 
     const-string v0, "tbt_units"
 
-    .line 18
+    .line 20
     invoke-static {v0}, Lepp/Gate;->read(Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object v0
@@ -206,7 +210,7 @@ N Lepp/Gate; epp/Gate.smali 912
 
     const-string v0, "tbt_roundabouts"
 
-    .line 19
+    .line 21
     invoke-static {v0}, Lepp/Gate;->read(Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object v0
@@ -215,7 +219,7 @@ N Lepp/Gate; epp/Gate.smali 912
 
     const-string v0, "tbt_round"
 
-    .line 20
+    .line 22
     invoke-static {v0}, Lepp/Gate;->read(Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object v0
@@ -228,7 +232,7 @@ N Lepp/Gate; epp/Gate.smali 912
 
     const-string v0, "tbt_offset"
 
-    .line 21
+    .line 23
     invoke-static {v0}, Lepp/Gate;->read(Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object v0
@@ -239,13 +243,28 @@ N Lepp/Gate; epp/Gate.smali 912
 
     sput v0, Lepp/Gate;->OFFSET_M:F
 
+    const-string v0, "tbt_sides"
+
+    .line 24
+    invoke-static {v0}, Lepp/Gate;->read(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v0
+
+    const-string v1, "1"
+
+    invoke-virtual {v1, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v0
+
+    sput-boolean v0, Lepp/Gate;->SIDES:Z
+
     return-void
 .end method
 
 .method private constructor <init>()V
     .registers 1
 
-    .line 24
+    .line 27
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
     return-void
@@ -254,7 +273,7 @@ N Lepp/Gate; epp/Gate.smali 912
 .method public static adjustDistance(FI)F
     .registers 2
 
-    .line 79
+    .line 88
     invoke-static {p0, p1}, Lepp/Gate;->offsetDistance(FI)F
 
     move-result p0
@@ -273,7 +292,7 @@ N Lepp/Gate; epp/Gate.smali 912
 
     const/4 v1, 0x0
 
-    .line 101
+    .line 120
     :try_start_2
     new-instance v2, Ljava/io/BufferedReader;
 
@@ -285,21 +304,21 @@ N Lepp/Gate; epp/Gate.smali 912
 
     invoke-direct {v2, v3}, Ljava/io/BufferedReader;-><init>(Ljava/io/Reader;)V
     :try_end_e
-    .catch Ljava/lang/Exception; {:try_start_2 .. :try_end_e} :catch_69
-    .catchall {:try_start_2 .. :try_end_e} :catchall_62
+    .catch Ljava/lang/Exception; {:try_start_2 .. :try_end_e} :catch_67
+    .catchall {:try_start_2 .. :try_end_e} :catchall_60
 
-    .line 102
+    .line 121
     :try_start_e
     invoke-virtual {v2}, Ljava/io/BufferedReader;->readLine()Ljava/lang/String;
 
     move-result-object v1
     :try_end_12
-    .catch Ljava/lang/Exception; {:try_start_e .. :try_end_12} :catch_60
-    .catchall {:try_start_e .. :try_end_12} :catchall_5d
+    .catch Ljava/lang/Exception; {:try_start_e .. :try_end_12} :catch_5e
+    .catchall {:try_start_e .. :try_end_12} :catchall_5b
 
     if-nez v1, :cond_18
 
-    .line 116
+    .line 135
     :try_start_14
     invoke-virtual {v2}, Ljava/io/BufferedReader;->close()V
     :try_end_17
@@ -311,18 +330,18 @@ N Lepp/Gate; epp/Gate.smali 912
     :cond_18
     const/16 v3, 0x20
 
-    .line 104
+    .line 123
     :try_start_1a
     invoke-virtual {v1, v3}, Ljava/lang/String;->indexOf(I)I
 
     move-result v3
     :try_end_1e
-    .catch Ljava/lang/Exception; {:try_start_1a .. :try_end_1e} :catch_60
-    .catchall {:try_start_1a .. :try_end_1e} :catchall_5d
+    .catch Ljava/lang/Exception; {:try_start_1a .. :try_end_1e} :catch_5e
+    .catchall {:try_start_1a .. :try_end_1e} :catchall_5b
 
     if-gez v3, :cond_24
 
-    .line 116
+    .line 135
     :try_start_20
     invoke-virtual {v2}, Ljava/io/BufferedReader;->close()V
     :try_end_23
@@ -334,7 +353,7 @@ N Lepp/Gate; epp/Gate.smali 912
     :cond_24
     const/4 v4, 0x0
 
-    .line 106
+    .line 125
     :try_start_25
     invoke-virtual {v1, v4, v3}, Ljava/lang/String;->substring(II)Ljava/lang/String;
 
@@ -346,7 +365,7 @@ N Lepp/Gate; epp/Gate.smali 912
 
     add-int/lit8 v3, v3, 0x1
 
-    .line 107
+    .line 126
     invoke-virtual {v1, v3}, Ljava/lang/String;->substring(I)Ljava/lang/String;
 
     move-result-object v1
@@ -359,7 +378,7 @@ N Lepp/Gate; epp/Gate.smali 912
 
     move-result-wide v5
 
-    .line 108
+    .line 127
     invoke-static {}, Ljava/lang/System;->nanoTime()J
 
     move-result-wide v7
@@ -368,98 +387,96 @@ N Lepp/Gate; epp/Gate.smali 912
 
     div-long/2addr v7, v9
     :try_end_43
-    .catch Ljava/lang/Exception; {:try_start_25 .. :try_end_43} :catch_60
-    .catchall {:try_start_25 .. :try_end_43} :catchall_5d
+    .catch Ljava/lang/Exception; {:try_start_25 .. :try_end_43} :catch_5e
+    .catchall {:try_start_25 .. :try_end_43} :catchall_5b
 
-    if-lez v4, :cond_59
+    if-lez v4, :cond_57
 
     sub-long v9, v7, v5
 
-    const-wide/16 v11, 0x5dc
+    const-wide/16 v11, 0x9c4
 
     cmp-long v1, v9, v11
 
-    if-gtz v1, :cond_59
+    if-gtz v1, :cond_57
 
     sub-long/2addr v5, v7
 
-    const-wide/16 v7, 0x7d0
+    cmp-long v1, v5, v11
 
-    cmp-long v1, v5, v7
+    if-lez v1, :cond_53
 
-    if-lez v1, :cond_55
+    goto :goto_57
 
-    goto :goto_59
-
-    .line 116
-    :cond_55
-    :try_start_55
+    .line 135
+    :cond_53
+    :try_start_53
     invoke-virtual {v2}, Ljava/io/BufferedReader;->close()V
-    :try_end_58
-    .catch Ljava/lang/Exception; {:try_start_55 .. :try_end_58} :catch_58
+    :try_end_56
+    .catch Ljava/lang/Exception; {:try_start_53 .. :try_end_56} :catch_56
 
-    :catch_58
+    :catch_56
     return v4
 
-    :cond_59
-    :goto_59
-    :try_start_59
+    :cond_57
+    :goto_57
+    :try_start_57
     invoke-virtual {v2}, Ljava/io/BufferedReader;->close()V
-    :try_end_5c
-    .catch Ljava/lang/Exception; {:try_start_59 .. :try_end_5c} :catch_5c
+    :try_end_5a
+    .catch Ljava/lang/Exception; {:try_start_57 .. :try_end_5a} :catch_5a
 
-    :catch_5c
+    :catch_5a
     return v0
 
-    :catchall_5d
+    :catchall_5b
     move-exception v0
 
     move-object v1, v2
 
-    goto :goto_63
+    goto :goto_61
 
-    :catch_60
+    :catch_5e
     move-object v1, v2
 
-    goto :goto_6a
+    goto :goto_68
 
-    :catchall_62
+    :catchall_60
     move-exception v0
 
-    :goto_63
-    if-eqz v1, :cond_68
+    :goto_61
+    if-eqz v1, :cond_66
 
-    :try_start_65
+    :try_start_63
     invoke-virtual {v1}, Ljava/io/BufferedReader;->close()V
-    :try_end_68
-    .catch Ljava/lang/Exception; {:try_start_65 .. :try_end_68} :catch_68
+    :try_end_66
+    .catch Ljava/lang/Exception; {:try_start_63 .. :try_end_66} :catch_66
 
-    .line 119
-    :catch_68
-    :cond_68
+    .line 138
+    :catch_66
+    :cond_66
     throw v0
 
-    :catch_69
+    :catch_67
     nop
 
-    :goto_6a
-    if-eqz v1, :cond_6f
+    :goto_68
+    if-eqz v1, :cond_6d
 
-    .line 116
-    :try_start_6c
+    .line 135
+    :try_start_6a
     invoke-virtual {v1}, Ljava/io/BufferedReader;->close()V
-    :try_end_6f
-    .catch Ljava/lang/Exception; {:try_start_6c .. :try_end_6f} :catch_6f
+    :try_end_6d
+    .catch Ljava/lang/Exception; {:try_start_6a .. :try_end_6d} :catch_6d
 
-    :catch_6f
-    :cond_6f
+    :catch_6d
+    :cond_6d
     return v0
 .end method
 
 .method public static cw(ZIII)Z
     .registers 6
 
-    .line 31
+    .line 34
     sget-object v0, Lepp/Gate;->ROUND:Ljava/lang/String;
 
     const-string v1, "2"
@@ -493,7 +510,7 @@ N Lepp/Gate; epp/Gate.smali 912
     :goto_19
     const/4 p0, 0x1
 
-    .line 32
+    .line 35
     :goto_1a
     new-instance v0, Ljava/lang/StringBuilder;
 
@@ -526,7 +543,7 @@ N Lepp/Gate; epp/Gate.smali 912
     :cond_3c
     const-string p1, " anticlockwise"
 
-    .line 33
+    .line 36
     :goto_3e
     invoke-virtual {v0, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
@@ -536,7 +553,7 @@ N Lepp/Gate; epp/Gate.smali 912
 
     const-string p2, "EPP-TBT"
 
-    .line 32
+    .line 35
     invoke-static {p2, p1}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
 
     return p0
@@ -545,100 +562,107 @@ N Lepp/Gate; epp/Gate.smali 912
 .method public static offsetDistance(FI)F
     .registers 5
 
-    .line 64
+    .line 72
     sget v0, Lepp/Gate;->OFFSET_M:F
 
     const/4 v1, 0x0
 
     cmpl-float v2, v0, v1
 
-    if-eqz v2, :cond_3e
+    if-eqz v2, :cond_43
 
-    .line 65
+    .line 73
     invoke-static {p0}, Ljava/lang/Float;->isNaN(F)Z
 
     move-result v2
 
-    if-nez v2, :cond_3e
+    if-nez v2, :cond_43
 
     invoke-static {p0}, Ljava/lang/Float;->isInfinite(F)Z
 
     move-result v2
 
-    if-nez v2, :cond_3e
+    if-nez v2, :cond_43
 
     cmpg-float v2, p0, v1
 
     if-gez v2, :cond_18
 
-    goto :goto_3e
+    goto :goto_43
 
     :cond_18
-    if-eqz p1, :cond_36
+    cmpl-float v2, p0, v1
+
+    if-nez v2, :cond_1d
+
+    return v1
+
+    :cond_1d
+    if-eqz p1, :cond_3b
 
     const/4 v2, 0x1
 
-    if-eq p1, v2, :cond_33
+    if-eq p1, v2, :cond_38
 
     const/4 v2, 0x2
 
-    if-eq p1, v2, :cond_2f
+    if-eq p1, v2, :cond_34
 
     const/4 v2, 0x3
 
-    if-eq p1, v2, :cond_2b
+    if-eq p1, v2, :cond_30
 
     const/4 v2, 0x4
 
-    if-eq p1, v2, :cond_27
+    if-eq p1, v2, :cond_2c
 
     return p0
 
-    :cond_27
+    :cond_2c
     const p1, 0x3f6a161e    # 0.9144f
 
-    goto :goto_35
+    goto :goto_3a
 
-    :cond_2b
+    :cond_30
     const p1, 0x3e9c0ebf    # 0.3048f
 
-    goto :goto_35
+    goto :goto_3a
 
-    :cond_2f
+    :cond_34
     const p1, 0x44c92b02
 
-    goto :goto_35
+    goto :goto_3a
 
-    :cond_33
+    :cond_38
     const/high16 p1, 0x447a0000    # 1000.0f
 
-    :goto_35
+    :goto_3a
     div-float/2addr v0, p1
 
-    :cond_36
+    :cond_3b
     add-float/2addr p0, v0
 
     cmpg-float p1, p0, v1
 
-    if-gez p1, :cond_3c
+    if-gez p1, :cond_41
 
-    goto :goto_3d
+    goto :goto_42
 
-    :cond_3c
+    :cond_41
     move v1, p0
 
-    :goto_3d
+    :goto_42
     return v1
 
-    :cond_3e
-    :goto_3e
+    :cond_43
+    :goto_43
     return p0
 .end method
 
 .method public static offsetMeters()F
     .registers 1
 
-    .line 59
+    .line 67
     sget v0, Lepp/Gate;->OFFSET_M:F
 
     return v0
@@ -649,7 +673,7 @@ N Lepp/Gate; epp/Gate.smali 912
 
     const-string v0, "1"
 
-    .line 127
+    .line 146
     invoke-virtual {v0, p0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
     move-result v0
@@ -707,77 +731,155 @@ N Lepp/Gate; epp/Gate.smali 912
 .end method
 
 .method public static publishBar(I)V
-    .registers 7
+    .registers 12
 
-    .line 85
-    :try_start_0
-    new-instance v0, Ljava/io/FileOutputStream;
-
-    const-string v1, "/data/nemesis/epp/tbt/bar"
-
-    invoke-direct {v0, v1}, Ljava/io/FileOutputStream;-><init>(Ljava/lang/String;)V
-    :try_end_7
-    .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_7} :catch_3a
-
-    .line 87
-    :try_start_7
-    new-instance v1, Ljava/lang/StringBuilder;
-
-    invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
-
-    invoke-virtual {v1, p0}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
-
-    const-string p0, " "
-
-    invoke-virtual {v1, p0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    invoke-static {}, Ljava/lang/System;->nanoTime()J
-
-    move-result-wide v2
-
-    const-wide/32 v4, 0xf4240
-
-    div-long/2addr v2, v4
-
-    invoke-virtual {v1, v2, v3}, Ljava/lang/StringBuilder;->append(J)Ljava/lang/StringBuilder;
-
-    const-string p0, "\n"
-
-    invoke-virtual {v1, p0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
-
-    move-result-object p0
+    const-string v0, "/data/nemesis/epp/tbt/bar"
 
     const-string v1, "US-ASCII"
 
-    .line 88
+    const-string v2, "\n"
+
+    const-string v3, " "
+
+    .line 94
+    :try_start_8
+    new-instance v4, Ljava/io/File;
+
+    const-string v5, "/data/nemesis/epp/tbt/bar.tmp"
+
+    invoke-direct {v4, v5}, Ljava/io/File;-><init>(Ljava/lang/String;)V
+
+    .line 95
+    new-instance v5, Ljava/io/FileOutputStream;
+
+    invoke-direct {v5, v4}, Ljava/io/FileOutputStream;-><init>(Ljava/io/File;)V
+    :try_end_14
+    .catch Ljava/lang/Exception; {:try_start_8 .. :try_end_14} :catch_7f
+
+    .line 97
+    :try_start_14
+    new-instance v6, Ljava/lang/StringBuilder;
+
+    invoke-direct {v6}, Ljava/lang/StringBuilder;-><init>()V
+
+    invoke-virtual {v6, p0}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v6, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-static {}, Ljava/lang/System;->nanoTime()J
+
+    move-result-wide v7
+
+    const-wide/32 v9, 0xf4240
+
+    div-long/2addr v7, v9
+
+    invoke-virtual {v6, v7, v8}, Ljava/lang/StringBuilder;->append(J)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v6, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v6}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v6
+
+    .line 98
+    invoke-virtual {v6, v1}, Ljava/lang/String;->getBytes(Ljava/lang/String;)[B
+
+    move-result-object v6
+
+    invoke-virtual {v5, v6}, Ljava/io/FileOutputStream;->write([B)V
+    :try_end_38
+    .catchall {:try_start_14 .. :try_end_38} :catchall_7a
+
+    .line 100
+    :try_start_38
+    invoke-virtual {v5}, Ljava/io/FileOutputStream;->close()V
+
+    const/4 v5, 0x1
+
+    const/4 v6, 0x0
+
+    .line 102
+    invoke-virtual {v4, v5, v6}, Ljava/io/File;->setReadable(ZZ)Z
+
+    .line 103
+    new-instance v5, Ljava/io/File;
+
+    invoke-direct {v5, v0}, Ljava/io/File;-><init>(Ljava/lang/String;)V
+
+    invoke-virtual {v4, v5}, Ljava/io/File;->renameTo(Ljava/io/File;)Z
+
+    move-result v4
+
+    if-nez v4, :cond_7f
+
+    .line 104
+    new-instance v4, Ljava/io/FileOutputStream;
+
+    invoke-direct {v4, v0}, Ljava/io/FileOutputStream;-><init>(Ljava/lang/String;)V
+    :try_end_50
+    .catch Ljava/lang/Exception; {:try_start_38 .. :try_end_50} :catch_7f
+
+    .line 106
+    :try_start_50
+    new-instance v0, Ljava/lang/StringBuilder;
+
+    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
+
+    invoke-virtual {v0, p0}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v0, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-static {}, Ljava/lang/System;->nanoTime()J
+
+    move-result-wide v5
+
+    div-long/2addr v5, v9
+
+    invoke-virtual {v0, v5, v6}, Ljava/lang/StringBuilder;->append(J)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v0, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object p0
+
     invoke-virtual {p0, v1}, Ljava/lang/String;->getBytes(Ljava/lang/String;)[B
 
     move-result-object p0
 
-    invoke-virtual {v0, p0}, Ljava/io/FileOutputStream;->write([B)V
-    :try_end_31
-    .catchall {:try_start_7 .. :try_end_31} :catchall_35
+    invoke-virtual {v4, p0}, Ljava/io/FileOutputStream;->write([B)V
+    :try_end_71
+    .catchall {:try_start_50 .. :try_end_71} :catchall_75
 
-    .line 90
-    :try_start_31
-    invoke-virtual {v0}, Ljava/io/FileOutputStream;->close()V
+    .line 108
+    :try_start_71
+    invoke-virtual {v4}, Ljava/io/FileOutputStream;->close()V
 
-    goto :goto_3a
+    goto :goto_7f
 
-    :catchall_35
+    :catchall_75
     move-exception p0
 
-    invoke-virtual {v0}, Ljava/io/FileOutputStream;->close()V
+    invoke-virtual {v4}, Ljava/io/FileOutputStream;->close()V
 
-    .line 91
+    .line 109
     throw p0
-    :try_end_3a
-    .catch Ljava/lang/Exception; {:try_start_31 .. :try_end_3a} :catch_3a
 
-    :catch_3a
-    :goto_3a
+    :catchall_7a
+    move-exception p0
+
+    .line 100
+    invoke-virtual {v5}, Ljava/io/FileOutputStream;->close()V
+
+    .line 101
+    throw p0
+    :try_end_7f
+    .catch Ljava/lang/Exception; {:try_start_71 .. :try_end_7f} :catch_7f
+
+    :catch_7f
+    :cond_7f
+    :goto_7f
     return-void
 .end method
 
@@ -786,7 +888,7 @@ N Lepp/Gate; epp/Gate.smali 912
 
     const/4 v0, 0x0
 
-    .line 138
+    .line 157
     :try_start_1
     new-instance v1, Ljava/io/BufferedReader;
 
@@ -801,7 +903,7 @@ N Lepp/Gate; epp/Gate.smali 912
     .catch Ljava/lang/Exception; {:try_start_1 .. :try_end_d} :catch_4c
     .catchall {:try_start_1 .. :try_end_d} :catchall_45
 
-    .line 139
+    .line 158
     :cond_d
     :try_start_d
     invoke-virtual {v1}, Ljava/io/BufferedReader;->readLine()Ljava/lang/String;
@@ -810,7 +912,7 @@ N Lepp/Gate; epp/Gate.smali 912
 
     if-eqz v2, :cond_3c
 
-    .line 140
+    .line 159
     new-instance v3, Ljava/lang/StringBuilder;
 
     invoke-direct {v3}, Ljava/lang/StringBuilder;-><init>()V
@@ -831,7 +933,7 @@ N Lepp/Gate; epp/Gate.smali 912
 
     if-eqz v3, :cond_d
 
-    .line 141
+    .line 160
     invoke-virtual {p0}, Ljava/lang/String;->length()I
 
     move-result p0
@@ -849,7 +951,7 @@ N Lepp/Gate; epp/Gate.smali 912
     .catch Ljava/lang/Exception; {:try_start_d .. :try_end_38} :catch_43
     .catchall {:try_start_d .. :try_end_38} :catchall_40
 
-    .line 147
+    .line 166
     :try_start_38
     invoke-virtual {v1}, Ljava/io/BufferedReader;->close()V
     :try_end_3b
@@ -890,7 +992,7 @@ N Lepp/Gate; epp/Gate.smali 912
     :try_end_4b
     .catch Ljava/lang/Exception; {:try_start_48 .. :try_end_4b} :catch_4b
 
-    .line 150
+    .line 169
     :catch_4b
     :cond_4b
     throw p0
@@ -912,7 +1014,7 @@ N Lepp/Gate; epp/Gate.smali 912
 .method public static roundDistance(FI)F
     .registers 4
 
-    .line 51
+    .line 59
     sget v0, Lepp/Gate;->ROUND_STEP:I
 
     if-eqz v0, :cond_25
@@ -925,7 +1027,7 @@ N Lepp/Gate; epp/Gate.smali 912
 
     goto :goto_25
 
-    .line 53
+    .line 61
     :cond_a
     invoke-static {p0}, Ljava/lang/Float;->isNaN(F)Z
 
@@ -952,7 +1054,7 @@ N Lepp/Gate; epp/Gate.smali 912
 
     div-float/2addr p0, p1
 
-    .line 54
+    .line 62
     invoke-static {p0}, Ljava/lang/Math;->round(F)I
 
     move-result p0
@@ -971,7 +1073,7 @@ N Lepp/Gate; epp/Gate.smali 912
 
     const-string v0, "1"
 
-    .line 123
+    .line 142
     invoke-virtual {v0, p0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
     move-result v0
@@ -1002,10 +1104,19 @@ N Lepp/Gate; epp/Gate.smali 912
     return p0
 .end method
 
+.method public static sides()Z
+    .registers 1
+
+    .line 51
+    sget-boolean v0, Lepp/Gate;->SIDES:Z
+
+    return v0
+.end method
+
 .method public static tbt()Z
     .registers 1
 
-    .line 38
+    .line 41
     sget-boolean v0, Lepp/Gate;->TBT:Z
 
     return v0
@@ -1014,7 +1125,7 @@ N Lepp/Gate; epp/Gate.smali 912
 .method public static units(I)I
     .registers 2
 
-    .line 43
+    .line 46
     sget v0, Lepp/Gate;->UNITS:I
 
     if-gez v0, :cond_5
@@ -1033,7 +1144,7 @@ N Lepp/Gate; epp/Gate.smali 912
 
     const-string v0, "1"
 
-    .line 131
+    .line 150
     invoke-virtual {v0, p0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
     move-result v0
@@ -1064,7 +1175,7 @@ N Lepp/Gate; epp/Gate.smali 912
     return p0
 .end method
 D Lcom/mnsoft/navi/b/i;
-N Lepp/Trap; epp/Trap.smali 735
+N Lepp/Trap; epp/Trap.smali 858
 .class public final Lepp/Trap;
 .super Ljava/lang/Object;
 .source "Trap.java"
@@ -1132,14 +1243,14 @@ N Lepp/Trap; epp/Trap.smali 735
 .method private static ensureWorker()V
     .registers 3
 
-    .line 64
+    .line 75
     sget-object v0, Lepp/Trap;->worker:Ljava/lang/Thread;
 
     if-eqz v0, :cond_5
 
     return-void
 
-    .line 65
+    .line 76
     :cond_5
     new-instance v0, Ljava/lang/Thread;
 
@@ -1155,10 +1266,10 @@ N Lepp/Trap; epp/Trap.smali 735
 
     const/4 v1, 0x1
 
-    .line 70
+    .line 81
     invoke-virtual {v0, v1}, Ljava/lang/Thread;->setDaemon(Z)V
 
-    .line 71
+    .line 82
     sget-object v0, Lepp/Trap;->worker:Ljava/lang/Thread;
 
     invoke-virtual {v0}, Ljava/lang/Thread;->start()V
@@ -1167,520 +1278,636 @@ N Lepp/Trap; epp/Trap.smali 735
 .end method
 
 .method public static legacy(Lcom/hkmc/cluster/NavigationCluster;IIIIIIIIIIIIIIIII)V
-    .registers 37
+    .registers 38
 
-    .line 46
-    invoke-static {}, Lepp/Gate;->barOverride()I
-
-    move-result v0
-
-    if-ltz v0, :cond_8
-
-    move v13, v0
-
-    goto :goto_a
-
-    :cond_8
-    move/from16 v13, p12
-
-    :goto_a
-    move-object/from16 v1, p0
-
-    move/from16 v2, p1
-
-    move/from16 v3, p2
-
-    move/from16 v4, p3
-
-    move/from16 v5, p4
-
-    move/from16 v6, p5
-
-    move/from16 v7, p6
-
-    move/from16 v8, p7
-
-    move/from16 v9, p8
-
-    move/from16 v10, p9
-
-    move/from16 v11, p10
-
-    move/from16 v12, p11
-
-    move/from16 v14, p13
-
-    move/from16 v15, p14
-
-    move/from16 v16, p15
-
-    move/from16 v17, p16
-
-    move/from16 v18, p17
-
-    .line 48
-    invoke-virtual/range {v1 .. v18}, Lcom/hkmc/cluster/NavigationCluster;->updateTBTTrapInfo(IIIIIIIIIIIIIIIII)V
-
-    .line 49
+    .line 51
     sget-object v1, Lepp/Trap;->LOCK:Ljava/lang/Object;
 
     monitor-enter v1
 
-    .line 50
-    :try_start_32
+    .line 52
+    :try_start_3
+    invoke-static {}, Lepp/Gate;->barOverride()I
+
+    move-result v0
+
+    if-ltz v0, :cond_b
+
+    move v14, v0
+
+    goto :goto_d
+
+    :cond_b
+    move/from16 v14, p12
+
+    :goto_d
+    move-object/from16 v2, p0
+
+    move/from16 v3, p1
+
+    move/from16 v4, p2
+
+    move/from16 v5, p3
+
+    move/from16 v6, p4
+
+    move/from16 v7, p5
+
+    move/from16 v8, p6
+
+    move/from16 v9, p7
+
+    move/from16 v10, p8
+
+    move/from16 v11, p9
+
+    move/from16 v12, p10
+
+    move/from16 v13, p11
+
+    move/from16 v15, p13
+
+    move/from16 v16, p14
+
+    move/from16 v17, p15
+
+    move/from16 v18, p16
+
+    move/from16 v19, p17
+
+    .line 54
+    invoke-virtual/range {v2 .. v19}, Lcom/hkmc/cluster/NavigationCluster;->updateTBTTrapInfo(IIIIIIIIIIIIIIIII)V
+
+    .line 55
     sput-object p0, Lepp/Trap;->cluster:Lcom/hkmc/cluster/NavigationCluster;
 
     const/4 v2, 0x0
 
+    .line 56
     sput-object v2, Lepp/Trap;->info:Lcom/hkmc/cluster/NavigationCluster$NaviTbtTrapInfo;
 
+    .line 57
     sput p12, Lepp/Trap;->originalLegacyBar:I
 
-    const/4 v3, 0x0
-
-    if-gez v0, :cond_44
-
-    .line 52
-    sput-boolean v3, Lepp/Trap;->legacy:Z
-
-    sput-object v2, Lepp/Trap;->legacyArgs:[I
-
-    const/4 v0, -0x1
-
-    sput v0, Lepp/Trap;->lastBar:I
-
-    goto :goto_93
-
-    :cond_44
     const/4 v2, 0x1
 
-    .line 54
+    .line 58
     sput-boolean v2, Lepp/Trap;->legacy:Z
 
-    const/16 v4, 0x11
+    const/16 v3, 0x11
 
-    new-array v4, v4, [I
+    new-array v3, v3, [I
 
-    aput p1, v4, v3
+    const/4 v4, 0x0
 
-    aput p2, v4, v2
+    aput p1, v3, v4
+
+    aput p2, v3, v2
 
     const/4 v2, 0x2
 
-    aput p3, v4, v2
+    aput p3, v3, v2
 
     const/4 v2, 0x3
 
-    aput p4, v4, v2
+    aput p4, v3, v2
 
     const/4 v2, 0x4
 
-    aput p5, v4, v2
+    aput p5, v3, v2
 
     const/4 v2, 0x5
 
-    aput p6, v4, v2
+    aput p6, v3, v2
 
     const/4 v2, 0x6
 
-    aput p7, v4, v2
+    aput p7, v3, v2
 
     const/4 v2, 0x7
 
-    aput p8, v4, v2
+    aput p8, v3, v2
 
     const/16 v2, 0x8
 
-    aput p9, v4, v2
+    aput p9, v3, v2
 
     const/16 v2, 0x9
 
-    aput p10, v4, v2
+    aput p10, v3, v2
 
     const/16 v2, 0xa
 
-    aput p11, v4, v2
+    aput p11, v3, v2
 
     const/16 v2, 0xb
 
-    aput p12, v4, v2
+    aput p12, v3, v2
 
     const/16 v2, 0xc
 
-    aput p13, v4, v2
+    aput p13, v3, v2
 
     const/16 v2, 0xd
 
-    aput p14, v4, v2
+    aput p14, v3, v2
 
     const/16 v2, 0xe
 
-    aput p15, v4, v2
+    aput p15, v3, v2
 
     const/16 v2, 0xf
 
-    aput p16, v4, v2
+    aput p16, v3, v2
 
     const/16 v2, 0x10
 
-    aput p17, v4, v2
+    aput p17, v3, v2
 
-    .line 55
-    sput-object v4, Lepp/Trap;->legacyArgs:[I
+    .line 59
+    sput-object v3, Lepp/Trap;->legacyArgs:[I
 
-    .line 57
+    if-ltz v0, :cond_88
+
+    .line 61
     sput v0, Lepp/Trap;->lastBar:I
 
-    invoke-static {}, Ljava/lang/System;->nanoTime()J
+    .line 62
+    invoke-static {}, Lepp/Trap;->now()J
 
     move-result-wide v2
 
-    const-wide/32 v4, 0xf4240
-
-    div-long/2addr v2, v4
-
     sput-wide v2, Lepp/Trap;->lastSentAt:J
 
-    .line 59
-    :goto_93
+    goto :goto_8b
+
+    :cond_88
+    const/4 v0, -0x1
+
+    .line 64
+    sput v0, Lepp/Trap;->lastBar:I
+
+    .line 66
+    :goto_8b
     invoke-static {}, Lepp/Trap;->ensureWorker()V
 
-    .line 60
+    .line 67
     monitor-exit v1
 
     return-void
 
-    :catchall_98
+    :catchall_90
     move-exception v0
 
     monitor-exit v1
-    :try_end_9a
-    .catchall {:try_start_32 .. :try_end_9a} :catchall_98
+    :try_end_92
+    .catchall {:try_start_3 .. :try_end_92} :catchall_90
 
     throw v0
 .end method
 
+.method private static now()J
+    .registers 4
+
+    .line 71
+    invoke-static {}, Ljava/lang/System;->nanoTime()J
+
+    move-result-wide v0
+
+    const-wide/32 v2, 0xf4240
+
+    div-long/2addr v0, v2
+
+    return-wide v0
+.end method
+
 .method private static tick()V
-    .registers 30
+    .registers 31
 
-    .line 86
-    invoke-static {}, Lepp/Gate;->barOverride()I
-
-    move-result v0
-
-    .line 91
+    .line 97
     sget-object v1, Lepp/Trap;->LOCK:Ljava/lang/Object;
 
     monitor-enter v1
 
-    .line 92
-    :try_start_7
+    .line 98
+    :try_start_3
     sget-object v2, Lepp/Trap;->cluster:Lcom/hkmc/cluster/NavigationCluster;
 
-    if-nez v2, :cond_d
+    if-nez v2, :cond_9
 
-    .line 93
+    .line 99
     monitor-exit v1
 
     return-void
 
-    .line 94
-    :cond_d
-    sget-object v3, Lepp/Trap;->info:Lcom/hkmc/cluster/NavigationCluster$NaviTbtTrapInfo;
+    .line 100
+    :cond_9
+    invoke-static {}, Lepp/Gate;->barOverride()I
 
-    .line 95
-    sget-boolean v4, Lepp/Trap;->legacy:Z
+    move-result v0
 
-    .line 96
-    sget-object v20, Lepp/Trap;->legacyArgs:[I
+    const/16 v3, 0x10
+
+    const/16 v4, 0xf
+
+    const/16 v5, 0xe
+
+    const/16 v6, 0xd
+
+    const/16 v7, 0xc
+
+    const/16 v8, 0xa
+
+    const/16 v9, 0x9
+
+    const/16 v10, 0x8
+
+    const/4 v11, 0x7
+
+    const/4 v12, 0x6
+
+    const/4 v13, 0x5
+
+    const/4 v14, 0x4
+
+    const/4 v15, 0x3
+
+    const/16 v16, 0x2
+
+    const/16 v17, 0x1
+
+    const/16 v18, 0x0
+
+    const/16 v20, 0xb
+
+    if-gez v0, :cond_bf
+
+    .line 102
+    sget v0, Lepp/Trap;->lastBar:I
+
+    if-ltz v0, :cond_bd
+
+    .line 103
+    sget-boolean v0, Lepp/Trap;->legacy:Z
+
+    if-eqz v0, :cond_ab
+
+    sget-object v0, Lepp/Trap;->legacyArgs:[I
+
+    if-eqz v0, :cond_ab
+
+    .line 104
+    sget-object v0, Lepp/Trap;->legacyArgs:[I
+
+    aget v0, v0, v20
+
+    .line 105
+    sget-object v19, Lepp/Trap;->legacyArgs:[I
+
+    sget v21, Lepp/Trap;->originalLegacyBar:I
+
+    aput v21, v19, v20
+
+    .line 106
+    sget-object v19, Lepp/Trap;->legacyArgs:[I
+
+    aget v18, v19, v18
+
+    sget-object v19, Lepp/Trap;->legacyArgs:[I
+
+    aget v17, v19, v17
+
+    sget-object v19, Lepp/Trap;->legacyArgs:[I
+
+    aget v16, v19, v16
+
+    sget-object v19, Lepp/Trap;->legacyArgs:[I
+
+    aget v15, v19, v15
+
+    sget-object v19, Lepp/Trap;->legacyArgs:[I
+
+    aget v14, v19, v14
+
+    sget-object v19, Lepp/Trap;->legacyArgs:[I
+
+    aget v13, v19, v13
+
+    sget-object v19, Lepp/Trap;->legacyArgs:[I
+
+    aget v12, v19, v12
+
+    sget-object v19, Lepp/Trap;->legacyArgs:[I
+
+    aget v11, v19, v11
+
+    sget-object v19, Lepp/Trap;->legacyArgs:[I
+
+    aget v19, v19, v10
+
+    sget-object v10, Lepp/Trap;->legacyArgs:[I
+
+    aget v21, v10, v9
+
+    sget-object v9, Lepp/Trap;->legacyArgs:[I
+
+    aget v22, v9, v8
+
+    sget-object v8, Lepp/Trap;->legacyArgs:[I
+
+    aget v23, v8, v20
+
+    sget-object v8, Lepp/Trap;->legacyArgs:[I
+
+    aget v24, v8, v7
+
+    sget-object v7, Lepp/Trap;->legacyArgs:[I
+
+    aget v25, v7, v6
+
+    sget-object v6, Lepp/Trap;->legacyArgs:[I
+
+    aget v26, v6, v5
+
+    sget-object v5, Lepp/Trap;->legacyArgs:[I
+
+    aget v27, v5, v4
+
+    sget-object v4, Lepp/Trap;->legacyArgs:[I
+
+    aget v28, v4, v3
+
+    move/from16 v3, v18
+
+    move/from16 v4, v17
+
+    move/from16 v5, v16
+
+    move v6, v15
+
+    move v7, v14
+
+    move v8, v13
+
+    move v9, v12
+
+    move v10, v11
+
+    move/from16 v11, v19
+
+    move/from16 v12, v21
+
+    move/from16 v13, v22
+
+    move/from16 v14, v23
+
+    move/from16 v15, v24
+
+    move/from16 v16, v25
+
+    move/from16 v17, v26
+
+    move/from16 v18, v27
+
+    move/from16 v19, v28
+
+    invoke-virtual/range {v2 .. v19}, Lcom/hkmc/cluster/NavigationCluster;->updateTBTTrapInfo(IIIIIIIIIIIIIIIII)V
+
+    .line 110
+    sget-object v2, Lepp/Trap;->legacyArgs:[I
+
+    aput v0, v2, v20
+
+    goto :goto_ba
+
+    .line 111
+    :cond_ab
+    sget-object v0, Lepp/Trap;->info:Lcom/hkmc/cluster/NavigationCluster$NaviTbtTrapInfo;
+
+    if-eqz v0, :cond_ba
+
+    .line 112
+    sget-object v0, Lepp/Trap;->info:Lcom/hkmc/cluster/NavigationCluster$NaviTbtTrapInfo;
+
+    sget v3, Lepp/Trap;->originalBar:I
+
+    iput v3, v0, Lcom/hkmc/cluster/NavigationCluster$NaviTbtTrapInfo;->barGraphLevel:I
+
+    .line 113
+    sget-object v0, Lepp/Trap;->info:Lcom/hkmc/cluster/NavigationCluster$NaviTbtTrapInfo;
+
+    invoke-virtual {v2, v0}, Lcom/hkmc/cluster/NavigationCluster;->updateTBTTrapInfoNew(Lcom/hkmc/cluster/NavigationCluster$NaviTbtTrapInfo;)V
+
+    :cond_ba
+    :goto_ba
+    const/4 v0, -0x1
+
+    .line 115
+    sput v0, Lepp/Trap;->lastBar:I
+
+    .line 117
+    :cond_bd
+    monitor-exit v1
+
+    return-void
+
+    .line 119
+    :cond_bf
+    invoke-static {}, Lepp/Trap;->now()J
+
+    move-result-wide v21
+
+    .line 120
+    sget v3, Lepp/Trap;->lastBar:I
+
+    if-ne v0, v3, :cond_d3
+
+    sget-wide v23, Lepp/Trap;->lastSentAt:J
+
+    sub-long v23, v21, v23
+
+    const-wide/16 v25, 0x7d0
+
+    cmp-long v3, v23, v25
+
+    if-gez v3, :cond_d3
+
+    monitor-exit v1
+
+    return-void
+
+    .line 121
+    :cond_d3
+    sget-boolean v3, Lepp/Trap;->legacy:Z
+
+    if-eqz v3, :cond_14a
+
+    sget-object v3, Lepp/Trap;->legacyArgs:[I
+
+    if-eqz v3, :cond_14a
+
+    .line 122
+    sget-object v3, Lepp/Trap;->legacyArgs:[I
+
+    aget v23, v3, v20
+
+    .line 123
+    sget-object v3, Lepp/Trap;->legacyArgs:[I
+
+    aput v0, v3, v20
+
+    .line 124
+    sget-object v3, Lepp/Trap;->legacyArgs:[I
+
+    aget v3, v3, v18
+
+    sget-object v18, Lepp/Trap;->legacyArgs:[I
+
+    aget v17, v18, v17
+
+    sget-object v18, Lepp/Trap;->legacyArgs:[I
+
+    aget v16, v18, v16
+
+    sget-object v18, Lepp/Trap;->legacyArgs:[I
+
+    aget v15, v18, v15
+
+    sget-object v18, Lepp/Trap;->legacyArgs:[I
+
+    aget v14, v18, v14
+
+    sget-object v18, Lepp/Trap;->legacyArgs:[I
+
+    aget v13, v18, v13
+
+    sget-object v18, Lepp/Trap;->legacyArgs:[I
+
+    aget v12, v18, v12
+
+    sget-object v18, Lepp/Trap;->legacyArgs:[I
+
+    aget v11, v18, v11
+
+    sget-object v18, Lepp/Trap;->legacyArgs:[I
+
+    aget v18, v18, v10
+
+    sget-object v10, Lepp/Trap;->legacyArgs:[I
+
+    aget v24, v10, v9
+
+    sget-object v9, Lepp/Trap;->legacyArgs:[I
+
+    aget v25, v9, v8
+
+    sget-object v8, Lepp/Trap;->legacyArgs:[I
+
+    aget v26, v8, v20
+
+    sget-object v8, Lepp/Trap;->legacyArgs:[I
+
+    aget v27, v8, v7
+
+    sget-object v7, Lepp/Trap;->legacyArgs:[I
+
+    aget v28, v7, v6
+
+    sget-object v6, Lepp/Trap;->legacyArgs:[I
+
+    aget v29, v6, v5
+
+    sget-object v5, Lepp/Trap;->legacyArgs:[I
+
+    aget v30, v5, v4
+
+    sget-object v4, Lepp/Trap;->legacyArgs:[I
 
     const/16 v5, 0x10
 
-    const/16 v6, 0xf
+    aget v19, v4, v5
 
-    const/16 v7, 0xe
+    move/from16 v4, v17
 
-    const/16 v8, 0xd
+    move/from16 v5, v16
 
-    const/16 v9, 0xc
+    move v6, v15
 
-    const/16 v10, 0xa
+    move v7, v14
 
-    const/16 v11, 0x9
+    move v8, v13
 
-    const/16 v12, 0x8
+    move v9, v12
 
-    const/4 v13, 0x7
+    move v10, v11
 
-    const/4 v14, 0x6
+    move/from16 v11, v18
 
-    const/4 v15, 0x5
+    move/from16 v12, v24
 
-    const/16 v16, 0x4
+    move/from16 v13, v25
 
-    const/16 v17, 0x3
+    move/from16 v14, v26
 
-    const/16 v18, 0x2
+    move/from16 v15, v27
 
-    const/16 v19, 0x1
+    move/from16 v16, v28
 
-    const/16 v21, 0x0
+    move/from16 v17, v29
 
-    const/16 v22, 0xb
-
-    if-gez v0, :cond_8d
-
-    .line 98
-    sget v0, Lepp/Trap;->lastBar:I
-
-    if-ltz v0, :cond_8b
-
-    if-eqz v4, :cond_7f
-
-    if-eqz v20, :cond_7f
-
-    .line 101
-    sget v0, Lepp/Trap;->originalLegacyBar:I
-
-    aput v0, v20, v22
-
-    .line 102
-    aget v3, v20, v21
-
-    aget v4, v20, v19
-
-    aget v0, v20, v18
-
-    aget v17, v20, v17
-
-    aget v16, v20, v16
-
-    aget v15, v20, v15
-
-    aget v14, v20, v14
-
-    aget v13, v20, v13
-
-    aget v12, v20, v12
-
-    aget v18, v20, v11
-
-    aget v19, v20, v10
-
-    aget v21, v20, v22
-
-    aget v22, v20, v9
-
-    aget v23, v20, v8
-
-    aget v24, v20, v7
-
-    aget v25, v20, v6
-
-    aget v20, v20, v5
-
-    move v5, v0
-
-    move/from16 v6, v17
-
-    move/from16 v7, v16
-
-    move v8, v15
-
-    move v9, v14
-
-    move v10, v13
-
-    move v11, v12
-
-    move/from16 v12, v18
-
-    move/from16 v13, v19
-
-    move/from16 v14, v21
-
-    move/from16 v15, v22
-
-    move/from16 v16, v23
-
-    move/from16 v17, v24
-
-    move/from16 v18, v25
-
-    move/from16 v19, v20
+    move/from16 v18, v30
 
     invoke-virtual/range {v2 .. v19}, Lcom/hkmc/cluster/NavigationCluster;->updateTBTTrapInfo(IIIIIIIIIIIIIIIII)V
 
-    goto :goto_88
+    .line 128
+    sget-object v2, Lepp/Trap;->legacyArgs:[I
 
-    :cond_7f
-    if-eqz v3, :cond_88
+    aput v23, v2, v20
 
-    .line 106
-    sget v0, Lepp/Trap;->originalBar:I
+    goto :goto_15d
+
+    .line 129
+    :cond_14a
+    sget-object v3, Lepp/Trap;->info:Lcom/hkmc/cluster/NavigationCluster$NaviTbtTrapInfo;
+
+    if-eqz v3, :cond_15d
+
+    .line 130
+    sget-object v3, Lepp/Trap;->info:Lcom/hkmc/cluster/NavigationCluster$NaviTbtTrapInfo;
 
     iput v0, v3, Lcom/hkmc/cluster/NavigationCluster$NaviTbtTrapInfo;->barGraphLevel:I
 
-    .line 107
+    .line 131
+    sget-object v3, Lepp/Trap;->info:Lcom/hkmc/cluster/NavigationCluster$NaviTbtTrapInfo;
+
     invoke-virtual {v2, v3}, Lcom/hkmc/cluster/NavigationCluster;->updateTBTTrapInfoNew(Lcom/hkmc/cluster/NavigationCluster$NaviTbtTrapInfo;)V
 
-    :cond_88
-    :goto_88
-    const/4 v0, -0x1
+    .line 132
+    sget-object v2, Lepp/Trap;->info:Lcom/hkmc/cluster/NavigationCluster$NaviTbtTrapInfo;
 
-    .line 109
+    sget v3, Lepp/Trap;->originalBar:I
+
+    iput v3, v2, Lcom/hkmc/cluster/NavigationCluster$NaviTbtTrapInfo;->barGraphLevel:I
+
+    .line 134
+    :cond_15d
+    :goto_15d
     sput v0, Lepp/Trap;->lastBar:I
 
-    .line 111
-    :cond_8b
+    .line 135
+    sput-wide v21, Lepp/Trap;->lastSentAt:J
+
+    .line 136
     monitor-exit v1
 
     return-void
 
-    .line 113
-    :cond_8d
-    invoke-static {}, Ljava/lang/System;->nanoTime()J
-
-    move-result-wide v23
-
-    const-wide/32 v25, 0xf4240
-
-    div-long v23, v23, v25
-
-    .line 114
-    sget v5, Lepp/Trap;->lastBar:I
-
-    if-ne v0, v5, :cond_a6
-
-    sget-wide v26, Lepp/Trap;->lastSentAt:J
-
-    sub-long v26, v23, v26
-
-    const-wide/16 v28, 0x7d0
-
-    cmp-long v5, v26, v28
-
-    if-gez v5, :cond_a6
-
-    monitor-exit v1
-
-    return-void
-
-    :cond_a6
-    if-eqz v4, :cond_f0
-
-    if-eqz v20, :cond_f0
-
-    .line 116
-    aput v0, v20, v22
-
-    .line 117
-    aget v3, v20, v21
-
-    aget v4, v20, v19
-
-    aget v5, v20, v18
-
-    aget v17, v20, v17
-
-    aget v16, v20, v16
-
-    aget v15, v20, v15
-
-    aget v14, v20, v14
-
-    aget v13, v20, v13
-
-    aget v12, v20, v12
-
-    aget v18, v20, v11
-
-    aget v19, v20, v10
-
-    aget v21, v20, v22
-
-    aget v26, v20, v9
-
-    aget v27, v20, v8
-
-    aget v28, v20, v7
-
-    aget v29, v20, v6
-
-    const/16 v6, 0x10
-
-    aget v25, v20, v6
-
-    move/from16 v6, v17
-
-    move/from16 v7, v16
-
-    move v8, v15
-
-    move v9, v14
-
-    move v10, v13
-
-    move v11, v12
-
-    move/from16 v12, v18
-
-    move/from16 v13, v19
-
-    move/from16 v14, v21
-
-    move/from16 v15, v26
-
-    move/from16 v16, v27
-
-    move/from16 v17, v28
-
-    move/from16 v18, v29
-
-    move/from16 v19, v25
-
-    invoke-virtual/range {v2 .. v19}, Lcom/hkmc/cluster/NavigationCluster;->updateTBTTrapInfo(IIIIIIIIIIIIIIIII)V
-
-    .line 119
-    sget v2, Lepp/Trap;->originalLegacyBar:I
-
-    aput v2, v20, v22
-
-    goto :goto_fb
-
-    :cond_f0
-    if-eqz v3, :cond_fb
-
-    .line 121
-    iput v0, v3, Lcom/hkmc/cluster/NavigationCluster$NaviTbtTrapInfo;->barGraphLevel:I
-
-    .line 122
-    invoke-virtual {v2, v3}, Lcom/hkmc/cluster/NavigationCluster;->updateTBTTrapInfoNew(Lcom/hkmc/cluster/NavigationCluster$NaviTbtTrapInfo;)V
-
-    .line 123
-    sget v2, Lepp/Trap;->originalBar:I
-
-    iput v2, v3, Lcom/hkmc/cluster/NavigationCluster$NaviTbtTrapInfo;->barGraphLevel:I
-
-    .line 125
-    :cond_fb
-    :goto_fb
-    sput v0, Lepp/Trap;->lastBar:I
-
-    .line 126
-    sput-wide v23, Lepp/Trap;->lastSentAt:J
-
-    .line 127
-    monitor-exit v1
-
-    return-void
-
-    :catchall_101
+    :catchall_163
     move-exception v0
 
     monitor-exit v1
-    :try_end_103
-    .catchall {:try_start_7 .. :try_end_103} :catchall_101
+    :try_end_165
+    .catchall {:try_start_3 .. :try_end_165} :catchall_163
 
     throw v0
 .end method
@@ -1691,13 +1918,13 @@ N Lepp/Trap; epp/Trap.smali 735
     :goto_0
     const-wide/16 v0, 0xfa
 
-    .line 77
+    .line 88
     :try_start_2
     invoke-static {v0, v1}, Ljava/lang/Thread;->sleep(J)V
     :try_end_5
     .catch Ljava/lang/InterruptedException; {:try_start_2 .. :try_end_5} :catch_9
 
-    .line 81
+    .line 92
     invoke-static {}, Lepp/Trap;->tick()V
 
     goto :goto_0
@@ -1710,93 +1937,100 @@ N Lepp/Trap; epp/Trap.smali 735
     .registers 6
 
     .line 27
+    sget-object v0, Lepp/Trap;->LOCK:Ljava/lang/Object;
+
+    monitor-enter v0
+
+    .line 28
+    :try_start_3
     invoke-static {}, Lepp/Gate;->barOverride()I
 
-    move-result v0
-
-    const/4 v1, 0x0
-
-    if-nez p1, :cond_9
+    move-result v1
 
     const/4 v2, 0x0
 
-    goto :goto_b
+    if-nez p1, :cond_c
 
-    .line 28
-    :cond_9
-    iget v2, p1, Lcom/hkmc/cluster/NavigationCluster$NaviTbtTrapInfo;->barGraphLevel:I
+    const/4 v3, 0x0
 
-    :goto_b
-    if-ltz v0, :cond_11
-
-    if-eqz p1, :cond_11
+    goto :goto_e
 
     .line 29
-    iput v0, p1, Lcom/hkmc/cluster/NavigationCluster$NaviTbtTrapInfo;->barGraphLevel:I
+    :cond_c
+    iget v3, p1, Lcom/hkmc/cluster/NavigationCluster$NaviTbtTrapInfo;->barGraphLevel:I
+
+    :goto_e
+    if-ltz v1, :cond_14
+
+    if-eqz p1, :cond_14
 
     .line 30
-    :cond_11
-    invoke-virtual {p0, p1}, Lcom/hkmc/cluster/NavigationCluster;->updateTBTTrapInfoNew(Lcom/hkmc/cluster/NavigationCluster$NaviTbtTrapInfo;)V
+    iput v1, p1, Lcom/hkmc/cluster/NavigationCluster$NaviTbtTrapInfo;->barGraphLevel:I
 
     .line 31
-    sget-object v3, Lepp/Trap;->LOCK:Ljava/lang/Object;
+    :cond_14
+    invoke-virtual {p0, p1}, Lcom/hkmc/cluster/NavigationCluster;->updateTBTTrapInfoNew(Lcom/hkmc/cluster/NavigationCluster$NaviTbtTrapInfo;)V
 
-    monitor-enter v3
+    if-ltz v1, :cond_1d
+
+    if-eqz p1, :cond_1d
 
     .line 32
-    :try_start_17
-    sput-object p0, Lepp/Trap;->cluster:Lcom/hkmc/cluster/NavigationCluster;
-
-    sput-object p1, Lepp/Trap;->info:Lcom/hkmc/cluster/NavigationCluster$NaviTbtTrapInfo;
-
-    sput v2, Lepp/Trap;->originalBar:I
+    iput v3, p1, Lcom/hkmc/cluster/NavigationCluster$NaviTbtTrapInfo;->barGraphLevel:I
 
     .line 33
-    sput-boolean v1, Lepp/Trap;->legacy:Z
+    :cond_1d
+    sput-object p0, Lepp/Trap;->cluster:Lcom/hkmc/cluster/NavigationCluster;
+
+    .line 34
+    sput-object p1, Lepp/Trap;->info:Lcom/hkmc/cluster/NavigationCluster$NaviTbtTrapInfo;
+
+    .line 35
+    sput v3, Lepp/Trap;->originalBar:I
+
+    .line 36
+    sput-boolean v2, Lepp/Trap;->legacy:Z
 
     const/4 p0, 0x0
 
+    .line 37
     sput-object p0, Lepp/Trap;->legacyArgs:[I
 
-    if-gez v0, :cond_28
+    if-ltz v1, :cond_33
 
-    const/4 p0, -0x1
+    .line 39
+    sput v1, Lepp/Trap;->lastBar:I
 
-    .line 34
-    sput p0, Lepp/Trap;->lastBar:I
-
-    goto :goto_34
-
-    .line 36
-    :cond_28
-    sput v0, Lepp/Trap;->lastBar:I
-
-    .line 37
-    invoke-static {}, Ljava/lang/System;->nanoTime()J
+    .line 40
+    invoke-static {}, Lepp/Trap;->now()J
 
     move-result-wide p0
 
-    const-wide/32 v0, 0xf4240
-
-    div-long/2addr p0, v0
-
     sput-wide p0, Lepp/Trap;->lastSentAt:J
 
-    .line 39
-    :goto_34
+    goto :goto_36
+
+    :cond_33
+    const/4 p0, -0x1
+
+    .line 42
+    sput p0, Lepp/Trap;->lastBar:I
+
+    .line 44
+    :goto_36
     invoke-static {}, Lepp/Trap;->ensureWorker()V
 
-    .line 40
-    monitor-exit v3
+    .line 45
+    monitor-exit v0
 
     return-void
 
-    :catchall_39
+    :catchall_3b
     move-exception p0
 
-    monitor-exit v3
-    :try_end_3b
-    .catchall {:try_start_17 .. :try_end_3b} :catchall_39
+    monitor-exit v0
+    :try_end_3d
+    .catchall {:try_start_3 .. :try_end_3d} :catchall_3b
 
     throw p0
 .end method
@@ -1824,7 +2058,7 @@ N Lepp/Trap$1; epp/Trap$1.smali 40
 .method constructor <init>()V
     .registers 1
 
-    .line 65
+    .line 76
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
     return-void
@@ -1835,52 +2069,89 @@ N Lepp/Trap$1; epp/Trap$1.smali 40
 .method public run()V
     .registers 1
 
-    .line 67
+    .line 78
     # invokes: Lepp/Trap;->trapLoop()V
     invoke-static {}, Lepp/Trap;->access$000()V
 
     return-void
 .end method
 R Landroid/util/Log; i(Ljava/lang/String;Ljava/lang/String;)I
+R Lcom/hkmc/cluster/NavigationCluster$NaviTbtTrapInfo; barGraphLevel:I
+R Lcom/hkmc/cluster/NavigationCluster; updateTBTTrapInfo(IIIIIIIIIIIIIIIII)V
+R Lcom/hkmc/cluster/NavigationCluster; updateTBTTrapInfoNew(Lcom/hkmc/cluster/NavigationCluster$NaviTbtTrapInfo;)V
 R Lcom/mnsoft/navi/b/i; cT()Z
 R Lcom/mnsoft/navi/b/i; cV()Z
 R Lcom/mnsoft/navi/b/i; projectionRoute()Z
 R Lcom/mnsoft/navi/b/i; sOwnRoute:Z
 R Lcom/mnsoft/navi/b/i; sProjGuiding:Z
+R Lepp/Gate; OFFSET_M:F
 R Lepp/Gate; ROUND:Ljava/lang/String;
 R Lepp/Gate; ROUND_STEP:I
+R Lepp/Gate; SIDES:Z
 R Lepp/Gate; TBT:Z
 R Lepp/Gate; UNITS:I
+R Lepp/Gate; adjustDistance(FI)F
+R Lepp/Gate; barOverride()I
+R Lepp/Gate; offsetDistance(FI)F
+R Lepp/Gate; offsetMeters()F
+R Lepp/Gate; offsetStep(Ljava/lang/String;)F
+R Lepp/Gate; publishBar(I)V
 R Lepp/Gate; read(Ljava/lang/String;)Ljava/lang/String;
 R Lepp/Gate; roundDistance(FI)F
 R Lepp/Gate; roundStep(Ljava/lang/String;)I
 R Lepp/Gate; tbt()Z
 R Lepp/Gate; units(Ljava/lang/String;)I
+R Lepp/Trap$1; <init>()V
+R Lepp/Trap; LOCK:Ljava/lang/Object;
+R Lepp/Trap; access$000()V
+R Lepp/Trap; cluster:Lcom/hkmc/cluster/NavigationCluster;
+R Lepp/Trap; ensureWorker()V
+R Lepp/Trap; info:Lcom/hkmc/cluster/NavigationCluster$NaviTbtTrapInfo;
+R Lepp/Trap; lastBar:I
+R Lepp/Trap; lastSentAt:J
+R Lepp/Trap; legacy(Lcom/hkmc/cluster/NavigationCluster;IIIIIIIIIIIIIIIII)V
+R Lepp/Trap; legacy:Z
+R Lepp/Trap; legacyArgs:[I
+R Lepp/Trap; now()J
+R Lepp/Trap; originalBar:I
+R Lepp/Trap; originalLegacyBar:I
+R Lepp/Trap; tick()V
+R Lepp/Trap; trapLoop()V
+R Lepp/Trap; update(Lcom/hkmc/cluster/NavigationCluster;Lcom/hkmc/cluster/NavigationCluster$NaviTbtTrapInfo;)V
+R Lepp/Trap; worker:Ljava/lang/Thread;
 R Ljava/io/BufferedReader; <init>(Ljava/io/Reader;)V
 R Ljava/io/BufferedReader; close()V
 R Ljava/io/BufferedReader; readLine()Ljava/lang/String;
+R Ljava/io/File; <init>(Ljava/lang/String;)V
+R Ljava/io/File; renameTo(Ljava/io/File;)Z
+R Ljava/io/File; setReadable(ZZ)Z
+R Ljava/io/FileOutputStream; <init>(Ljava/io/File;)V
+R Ljava/io/FileOutputStream; <init>(Ljava/lang/String;)V
+R Ljava/io/FileOutputStream; close()V
+R Ljava/io/FileOutputStream; write([B)V
 R Ljava/io/FileReader; <init>(Ljava/lang/String;)V
 R Ljava/lang/Float; isInfinite(F)Z
 R Ljava/lang/Float; isNaN(F)Z
+R Ljava/lang/Integer; parseInt(Ljava/lang/String;)I
+R Ljava/lang/Long; parseLong(Ljava/lang/String;)J
 R Ljava/lang/Math; round(F)I
 R Ljava/lang/Object; <init>()V
 R Ljava/lang/String; equals(Ljava/lang/Object;)Z
+R Ljava/lang/String; getBytes(Ljava/lang/String;)[B
+R Ljava/lang/String; indexOf(I)I
 R Ljava/lang/String; length()I
 R Ljava/lang/String; startsWith(Ljava/lang/String;)Z
 R Ljava/lang/String; substring(I)Ljava/lang/String;
+R Ljava/lang/String; substring(II)Ljava/lang/String;
 R Ljava/lang/String; trim()Ljava/lang/String;
 R Ljava/lang/StringBuilder; <init>()V
 R Ljava/lang/StringBuilder; <init>(Ljava/lang/String;)V
 R Ljava/lang/StringBuilder; append(I)Ljava/lang/StringBuilder;
+R Ljava/lang/StringBuilder; append(J)Ljava/lang/StringBuilder;
 R Ljava/lang/StringBuilder; append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 R Ljava/lang/StringBuilder; toString()Ljava/lang/String;
-R Lepp/Gate; adjustDistance(FI)F
-R Lepp/Gate; offsetDistance(FI)F
-R Lepp/Gate; offsetMeters()F
-R Lepp/Gate; publishBar(I)V
-R Lepp/Gate; barOverride()I
-R Lepp/Trap; update(Lcom/hkmc/cluster/NavigationCluster;Lcom/hkmc/cluster/NavigationCluster$NaviTbtTrapInfo;)V
-R Lepp/Trap; legacy(Lcom/hkmc/cluster/NavigationCluster;IIIIIIIIIIIIIIIII)V
-R Lcom/hkmc/cluster/NavigationCluster; updateTBTTrapInfoNew(Lcom/hkmc/cluster/NavigationCluster$NaviTbtTrapInfo;)V
-R Lcom/hkmc/cluster/NavigationCluster; updateTBTTrapInfo(IIIIIIIIIIIIIIIII)V
-R Lcom/hkmc/cluster/NavigationCluster$NaviTbtTrapInfo; barGraphLevel:I
+R Ljava/lang/System; nanoTime()J
+R Ljava/lang/Thread; <init>(Ljava/lang/Runnable;Ljava/lang/String;)V
+R Ljava/lang/Thread; setDaemon(Z)V
+R Ljava/lang/Thread; sleep(J)V
+R Ljava/lang/Thread; start()V
