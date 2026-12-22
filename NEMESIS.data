@@ -4,14 +4,14 @@ id=projection.turn-by-turn
 name=Turn-by-Turn Navigation Projection
 favicon=files/icon.png
 type=application
-package-version=1.4.0
+package-version=1.4.1
 short-desc="CarPlay and Android Auto directions on the cluster and HUD."
 detailed-desc="Turn-by-Turn Navigation Projection:
 - Turn, distance, lanes and arrival on cluster and HUD
 - Optional rounding and -50/-25/+25/+50 ft turn distance offset
 - From CarPlay and Android Auto navigation
 Needs Wireless CarPlay and Improved Android Auto."
-changelog="Smooth AR turns, road edges and distance offset"
+changelog="CarPlay roundabouts, U-turns and exits follow the driving side"
 os=any
 models=any
 depends=usb-handler@>=1.17.2,projection.carplay-aa@>=1.0.0,!enhanced.projection@<=3.99
@@ -30,6 +30,10 @@ postuninstall=scripts/postun.sh
 ;   the direction of travel (0..359, -1 none), so a clockwise one is mirrored (360 - a) before the stock buckets. A
 ;   negative angle down to -360 is taken as clockwise-signed (negated); none: exit 1..3 gives 90 / 180 / 270, else
 ;   180 (0x60 or 0xc0, ahead). 1.3.0 drew 0x60 at every left-hand roundabout (reported; the angle presumably missing).
+; CarPlay driving side (1.4.1): aheadIcon reads mDrivingSide (1 = driving on the left). Roundabouts take the
+;   clockwise 0xc0 set (the 0x60 bucket + 0x60, same exit), as stock DiPO picks it; U-turns (4, 18, 26) loop
+;   right (0x49); a side-less off-ramp (8) leaves left (0x52). Sided types keep their own side. AR HUD then
+;   draws them as 33 / 31 at 90 / 18 (EXIT_LEFT).
 ; Change highway (iAP2 51 / 0x33, a merge with no side, #135): aheadIcon drew the plain straight arrow 0x41; it draws
 ;   0x56, the on-ramp arrow, as type 9 / 0x09 does. Types 52/53 (0x34/0x35, sided) keep 0x47/0x42.
 ; Merge text: Google Maps on CarPlay sends the instruction in mManeuverDescription (e/v.DL); Apple Maps may send only

@@ -129,6 +129,11 @@ Constants: `GUIDE_METERS = 457f`; `scale = clamp(1..9, (int)(meters * 10 / 457))
 
 Other icons (including 86/0x56 ramp, 112-117 arrival, 172, 176) pass through.
 
+CarPlay driving side (1.4.1): when iAP2 `mDrivingSide` is 1 (driving on the left), DiPO's `aheadIcon` picks the
+right-looping U-turn 73, exit left 82 for a side-less off-ramp (iAP2 8), and the 192+ clockwise roundabout set
+(the 96+ bucket + 0x60, as stock DiPO does). So the AR types above follow the driving side with no change here.
+Android Auto already sends each maneuver's side; its roundabout direction comes from `tbt_roundabouts`.
+
 ## 5. Cluster wire: `TBT_INFO` (func 0x04)
 
 `MicomD` logs frames as:
