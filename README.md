@@ -4,6 +4,11 @@ CarPlay and Android Auto directions on the cluster and HUD.
 
 A [NEMESIS](https://github.com/xwtk/hmg_nemesis) package (`id=projection.turn-by-turn`) for the Gen5W head unit. Install it from the NEMESIS Package Store.
 
+## Documentation
+
+- [AR HUD Atlas](docs/ar-hud-atlas.md): protocol tables, arrow/roundabout/side-road rules, parked test catalog, photo indexes and open questions.
+- [AR HUD mapping](docs/ar-hud-mapping.md): detailed frame mapping and drive evidence.
+
 ## Building
 
 - Package zip: `python3 tools/make_nemesis_package.py <this folder> -o projection.turn-by-turn.zip` from the NEMESIS repository.

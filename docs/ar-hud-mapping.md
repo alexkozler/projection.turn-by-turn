@@ -8,6 +8,9 @@ Scope: source and wire mapping between the phone's navigation data, the patched
 This document is derived from the stock firmware and a local drive capture. It
 does not depend on any third-party AR implementation.
 
+See [`ar-hud-atlas.md`](ar-hud-atlas.md) for the consolidated protocol tables,
+parked test catalog, mapped photo contact sheets and open questions.
+
 ## 1. Pipeline
 
 ```
