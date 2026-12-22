@@ -3566,7 +3566,7 @@ N Lepp/Nav; epp/Nav.smali 85
     return-void
 .end method
 
-N Lepp/ArHud; epp/ArHud.smali 1182
+N Lepp/ArHud; epp/ArHud.smali 1230
 .class public final Lepp/ArHud;
 .super Ljava/lang/Object;
 .source "ArHud.java"
@@ -3879,7 +3879,7 @@ N Lepp/ArHud; epp/ArHud.smali 1182
 .method private static meters(FI)F
     .registers 4
 
-    .line 91
+    .line 90
     invoke-static {p0}, Ljava/lang/Float;->isNaN(F)Z
 
     move-result v0
@@ -3944,7 +3944,7 @@ N Lepp/ArHud; epp/ArHud.smali 1182
     :goto_31
     mul-float p0, p0, p1
 
-    .line 101
+    .line 100
     :cond_33
     invoke-static {p0}, Ljava/lang/Float;->isInfinite(F)Z
 
@@ -3969,19 +3969,19 @@ N Lepp/ArHud; epp/ArHud.smali 1182
 
     monitor-enter v0
 
-    .line 40
+    .line 39
     :try_start_3
     sput p0, Lepp/ArHud;->junction:I
 
-    .line 41
+    .line 40
     sput-object p1, Lepp/ArHud;->roads:[I
 
-    .line 42
+    .line 41
     sput p2, Lepp/ArHud;->exit:I
     :try_end_9
     .catchall {:try_start_3 .. :try_end_9} :catchall_b
 
-    .line 43
+    .line 42
     monitor-exit v0
 
     return-void
@@ -3997,7 +3997,7 @@ N Lepp/ArHud; epp/ArHud.smali 1182
 .method private static sideBit(I)I
     .registers 6
 
-    .line 175
+    .line 183
     rem-int/lit16 p0, p0, 0x168
 
     const/16 v0, 0xb4
@@ -4107,15 +4107,15 @@ N Lepp/ArHud; epp/ArHud.smali 1182
     return v0
 .end method
 
-.method private static sideStreets()I
-    .registers 5
+.method private static sideStreets(I)I
+    .registers 6
 
     .line 162
     sget v0, Lepp/ArHud;->junction:I
 
     const/4 v1, 0x0
 
-    if-nez v0, :cond_29
+    if-nez v0, :cond_2f
 
     sget-object v0, Lepp/ArHud;->roads:[I
 
@@ -4130,45 +4130,52 @@ N Lepp/ArHud; epp/ArHud.smali 1182
 
     if-nez v0, :cond_11
 
-    goto :goto_29
+    goto :goto_2f
 
     .line 163
     :cond_11
-    sget v0, Lepp/ArHud;->exit:I
+    invoke-static {p0}, Lepp/ArHud;->sideBit(I)I
 
-    invoke-static {v0}, Lepp/ArHud;->sideBit(I)I
-
-    move-result v0
+    move-result p0
 
     .line 164
-    sget-object v2, Lepp/ArHud;->roads:[I
+    sget-object v0, Lepp/ArHud;->roads:[I
 
-    if-eqz v2, :cond_28
+    if-eqz v0, :cond_2e
 
     .line 165
-    array-length v3, v2
+    array-length v2, v0
 
-    :goto_1c
-    if-ge v1, v3, :cond_28
+    :goto_1a
+    if-ge v1, v2, :cond_2e
 
-    aget v4, v2, v1
+    aget v3, v0, v1
 
     .line 166
-    invoke-static {v4}, Lepp/ArHud;->sideBit(I)I
+    sget v4, Lepp/ArHud;->exit:I
+
+    invoke-static {v3, v4}, Lepp/ArHud;->within16(II)Z
 
     move-result v4
 
-    or-int/2addr v0, v4
+    if-nez v4, :cond_2b
 
+    invoke-static {v3}, Lepp/ArHud;->sideBit(I)I
+
+    move-result v3
+
+    or-int/2addr p0, v3
+
+    :cond_2b
     add-int/lit8 v1, v1, 0x1
 
-    goto :goto_1c
+    goto :goto_1a
 
-    :cond_28
-    return v0
+    :cond_2e
+    return p0
 
-    :cond_29
-    :goto_29
+    :cond_2f
+    :goto_2f
     return v1
 .end method
 
@@ -4206,7 +4213,7 @@ N Lepp/ArHud; epp/ArHud.smali 1182
 
     float-to-double p0, p0
 
-    .line 111
+    .line 110
     invoke-static {p0, p1}, Ljava/lang/Math;->floor(D)D
 
     move-result-wide p0
@@ -4217,7 +4224,7 @@ N Lepp/ArHud; epp/ArHud.smali 1182
 
     return p0
 
-    .line 109
+    .line 108
     :cond_1d
     :goto_1d
     invoke-static {p0}, Lepp/ArHud;->tenths(F)F
@@ -4234,7 +4241,7 @@ N Lepp/ArHud; epp/ArHud.smali 1182
 
     monitor-enter v1
 
-    .line 84
+    .line 83
     :try_start_3
     sget-object v0, Lepp/ArHud;->turnOn:Lcom/hkmc/cluster/NavigationCluster;
 
@@ -4254,7 +4261,7 @@ N Lepp/ArHud; epp/ArHud.smali 1182
     :goto_c
     if-eqz v0, :cond_13
 
-    .line 86
+    .line 85
     sget v4, Lepp/ArHud;->lAngle:I
 
     int-to-float v4, v4
@@ -4295,12 +4302,12 @@ N Lepp/ArHud; epp/ArHud.smali 1182
 
     move/from16 v13, p10
 
-    .line 85
+    .line 84
     invoke-virtual/range {v3 .. v13}, Lcom/hkmc/cluster/NavigationCluster;->updateTBTSubInfo(FIIIIIIFII)V
     :try_end_2e
     .catchall {:try_start_3 .. :try_end_2e} :catchall_30
 
-    .line 87
+    .line 86
     monitor-exit v1
 
     return-void
@@ -4320,7 +4327,7 @@ N Lepp/ArHud; epp/ArHud.smali 1182
 
     mul-float p0, p0, v0
 
-    .line 116
+    .line 115
     invoke-static {p0}, Ljava/lang/Math;->round(F)I
 
     move-result p0
@@ -4349,7 +4356,7 @@ N Lepp/ArHud; epp/ArHud.smali 1182
 
     if-nez p5, :cond_15
 
-    .line 47
+    .line 46
     :try_start_d
     invoke-static {v1, v12}, Lepp/ArHud;->meters(FI)F
 
@@ -4372,7 +4379,7 @@ N Lepp/ArHud; epp/ArHud.smali 1182
 
     if-ltz v4, :cond_21
 
-    .line 48
+    .line 47
     invoke-static {v1, v12}, Lepp/Gate;->adjustDistance(FI)F
 
     move-result v4
@@ -4401,7 +4408,7 @@ N Lepp/ArHud; epp/ArHud.smali 1182
 
     if-gtz v5, :cond_39
 
-    .line 49
+    .line 48
     invoke-static/range {p1 .. p1}, Lepp/ArHud;->kind(I)I
 
     move-result v5
@@ -4418,7 +4425,7 @@ N Lepp/ArHud; epp/ArHud.smali 1182
 
     if-gez v5, :cond_73
 
-    .line 51
+    .line 50
     sget-object v1, Lepp/ArHud;->turnOn:Lcom/hkmc/cluster/NavigationCluster;
 
     if-eqz v1, :cond_45
@@ -4428,7 +4435,7 @@ N Lepp/ArHud; epp/ArHud.smali 1182
     :cond_45
     const/4 v1, 0x0
 
-    .line 52
+    .line 51
     sput-object v1, Lepp/ArHud;->turnOn:Lcom/hkmc/cluster/NavigationCluster;
 
     cmpl-float v1, v2, v3
@@ -4441,7 +4448,7 @@ N Lepp/ArHud; epp/ArHud.smali 1182
 
     if-ne v12, v1, :cond_57
 
-    .line 53
+    .line 52
     :cond_51
     invoke-static {v4}, Lepp/ArHud;->tenths(F)F
 
@@ -4481,12 +4488,12 @@ N Lepp/ArHud; epp/ArHud.smali 1182
 
     move/from16 v9, p8
 
-    .line 54
+    .line 53
     invoke-virtual/range {v1 .. v10}, Lcom/hkmc/cluster/NavigationCluster;->updateTBTInfo(IIFFIIIII)V
     :try_end_71
     .catchall {:try_start_d .. :try_end_71} :catchall_12
 
-    .line 56
+    .line 55
     monitor-exit v13
 
     return-void
@@ -4502,7 +4509,7 @@ N Lepp/ArHud; epp/ArHud.smali 1182
 
     if-ne v14, v5, :cond_89
 
-    .line 60
+    .line 59
     :try_start_7d
     invoke-static {}, Lepp/Gate;->sides()Z
 
@@ -4510,7 +4517,7 @@ N Lepp/ArHud; epp/ArHud.smali 1182
 
     if-eqz v5, :cond_89
 
-    invoke-static {}, Lepp/ArHud;->sideStreets()I
+    invoke-static {v15}, Lepp/ArHud;->sideStreets(I)I
 
     move-result v5
 
@@ -4528,7 +4535,7 @@ N Lepp/ArHud; epp/ArHud.smali 1182
 
     goto :goto_98
 
-    .line 61
+    .line 60
     :cond_8f
     invoke-static {}, Lepp/Gate;->offsetMeters()F
 
@@ -4545,15 +4552,15 @@ N Lepp/ArHud; epp/ArHud.smali 1182
 
     move-result v7
 
-    .line 62
+    .line 61
     invoke-static {v4, v12}, Lepp/ArHud;->step(FI)F
 
     move-result v16
 
-    .line 63
+    .line 62
     invoke-static {v7}, Lepp/Gate;->publishBar(I)V
 
-    .line 64
+    .line 63
     sget-object v1, Lepp/ArHud;->turnOn:Lcom/hkmc/cluster/NavigationCluster;
 
     if-ne v0, v1, :cond_b4
@@ -4578,7 +4585,7 @@ N Lepp/ArHud; epp/ArHud.smali 1182
     :goto_b5
     if-eqz v8, :cond_cb
 
-    .line 65
+    .line 64
     sget v1, Lepp/ArHud;->lDistance:F
 
     cmpl-float v1, v16, v1
@@ -4609,7 +4616,7 @@ N Lepp/ArHud; epp/ArHud.smali 1182
     :try_start_cd
     const-string v1, "EPP-TBT"
 
-    .line 67
+    .line 66
     new-instance v2, Ljava/lang/StringBuilder;
 
     invoke-direct {v2}, Ljava/lang/StringBuilder;-><init>()V
@@ -4650,7 +4657,7 @@ N Lepp/ArHud; epp/ArHud.smali 1182
 
     sget-object v3, Lepp/ArHud;->roads:[I
 
-    .line 68
+    .line 67
     invoke-static {v3}, Ljava/util/Arrays;->toString([I)Ljava/lang/String;
 
     move-result-object v3
@@ -4669,7 +4676,7 @@ N Lepp/ArHud; epp/ArHud.smali 1182
 
     invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    .line 69
+    .line 68
     invoke-static {v10}, Ljava/lang/Integer;->toHexString(I)Ljava/lang/String;
 
     move-result-object v3
@@ -4680,7 +4687,7 @@ N Lepp/ArHud; epp/ArHud.smali 1182
 
     move-result-object v2
 
-    .line 67
+    .line 66
     invoke-static {v1, v2}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
 
     :cond_125
@@ -4710,36 +4717,36 @@ N Lepp/ArHud; epp/ArHud.smali 1182
 
     move/from16 v10, v17
 
-    .line 70
+    .line 69
     invoke-virtual/range {v1 .. v10}, Lcom/hkmc/cluster/NavigationCluster;->updateTBTInfo(IIFFIIIII)V
 
-    .line 71
+    .line 70
     sput-object v0, Lepp/ArHud;->turnOn:Lcom/hkmc/cluster/NavigationCluster;
 
-    .line 72
+    .line 71
     sput v14, Lepp/ArHud;->lType:I
 
-    .line 73
+    .line 72
     sput v19, Lepp/ArHud;->lSide:I
 
-    .line 74
+    .line 73
     sput v15, Lepp/ArHud;->lAngle:I
 
-    .line 75
+    .line 74
     sput v16, Lepp/ArHud;->lDistance:F
 
-    .line 76
+    .line 75
     sput v11, Lepp/ArHud;->lCombi:I
 
-    .line 77
+    .line 76
     sput v12, Lepp/ArHud;->lUnit:I
 
-    .line 78
+    .line 77
     sput v18, Lepp/ArHud;->lBar:I
     :try_end_14e
     .catchall {:try_start_cd .. :try_end_14e} :catchall_12
 
-    .line 79
+    .line 78
     monitor-exit v13
 
     return-void
@@ -4748,6 +4755,47 @@ N Lepp/ArHud; epp/ArHud.smali 1182
     monitor-exit v13
 
     throw v0
+.end method
+
+.method private static within16(II)Z
+    .registers 2
+
+    sub-int/2addr p0, p1
+
+    .line 171
+    rem-int/lit16 p0, p0, 0x168
+
+    const/16 p1, 0xb4
+
+    if-le p0, p1, :cond_9
+
+    add-int/lit16 p0, p0, -0x168
+
+    :cond_9
+    const/16 p1, -0xb4
+
+    if-ge p0, p1, :cond_f
+
+    add-int/lit16 p0, p0, 0x168
+
+    :cond_f
+    const/16 p1, -0x10
+
+    if-le p0, p1, :cond_19
+
+    const/16 p1, 0x10
+
+    if-ge p0, p1, :cond_19
+
+    const/4 p0, 0x1
+
+    goto :goto_1a
+
+    :cond_19
+    const/4 p0, 0x0
+
+    :goto_1a
+    return p0
 .end method
 D Lcom/google/android/projection/proto/Protos$NavigationNextTurnEvent$NextTurnEnum;
 D Lcom/google/android/projection/proto/Protos$NavigationNextTurnEvent$TurnSide;
@@ -4894,12 +4942,13 @@ R Lepp/ArHud; lUnit:I
 R Lepp/ArHud; meters(FI)F
 R Lepp/ArHud; roads:[I
 R Lepp/ArHud; sideBit(I)I
-R Lepp/ArHud; sideStreets()I
+R Lepp/ArHud; sideStreets(I)I
 R Lepp/ArHud; step(FI)F
 R Lepp/ArHud; subInfo(Lcom/hkmc/cluster/NavigationCluster;FIIIIIIFII)V
 R Lepp/ArHud; tenths(F)F
 R Lepp/ArHud; turnOn:Lcom/hkmc/cluster/NavigationCluster;
 R Lepp/ArHud; update(Lcom/hkmc/cluster/NavigationCluster;IIFFIIIII)V
+R Lepp/ArHud; within16(II)Z
 R Lepp/Gate; OFFSET_M:F
 R Lepp/Gate; ROUND:Ljava/lang/String;
 R Lepp/Gate; ROUND_STEP:I

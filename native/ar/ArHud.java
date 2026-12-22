@@ -33,8 +33,7 @@ public final class ArHud {
 
     /**
      * The current iAP2 maneuver, from DiPO's e/v.eppRemember: junction type, the other roads' angles, exit angle.
-     * shortcut: the stock parser keeps only the last of several road angles, collect them in e/v once the HUD is
-     * shown to draw roads at all.
+     * The DiPO parser accumulates all item-10 angles for the maneuver before this is called.
      */
     public static synchronized void remember(int junctionType, int[] roadAngles, int exitAngle) {
         junction = junctionType;
@@ -57,7 +56,7 @@ public final class ArHud {
         }
         int nativeType = kind >> 16;
         int angle = (kind >> 4) & 0x1ff;
-        int side = nativeType == 13 && Gate.sides() ? sideStreets() : 0;
+        int side = nativeType == 13 && Gate.sides() ? sideStreets(angle) : 0;
         int outBar = barFor(distance == 0f ? 0f : Math.max(0f, meters + Gate.offsetMeters()));
         shown = step(shown, unit);
         Gate.publishBar(outBar); // every phone update, sent or not: it keeps the trap overlay's lease fresh
@@ -158,18 +157,27 @@ public final class ArHud {
         return (type << 16) | (angle << 4);
     }
 
-    private static int sideStreets() {
+    /** Exit bit follows the arrow's drawn slot; other roads use their slots, except within 16 degrees of the exit. */
+    private static int sideStreets(int arrowAngle) {
         if (junction != 0 || (roads == null || roads.length == 0) && exit == 0) return 0;
-        int mask = sideBit(exit);
+        int mask = sideBit(arrowAngle);
         if (roads != null)
             for (int road : roads)
-                mask |= sideBit(road);
+                if (!within16(road, exit)) mask |= sideBit(road);
         return mask;
     }
 
+    private static boolean within16(int angle, int exitAngle) {
+        int d = (angle - exitAngle) % 360;
+        if (d > 180) d -= 360;
+        if (d < -180) d += 360;
+        return d > -16 && d < 16;
+    }
+
     /**
-     * Working bit layout: bit 0 ahead (within 12 deg), 1..7 right (12..169 deg in 22.5 deg sectors), 8..14 left
-     * (192..349 deg), approach omitted. Behind tbt_sides: nothing captured so far shows the HUD drawing these.
+     * One bit per 22.5-degree slot: slot = round(angle / 22.5) mod 16, slot 8 (180 deg, the approach) has no
+     * bit and later slots shift down one. Implemented as bit 0 ahead (within 12 deg), 1..7 right (12..169 deg),
+     * 8..14 left (192..349 deg); approach omitted.
      */
     private static int sideBit(int angle) {
         int a = angle % 360;

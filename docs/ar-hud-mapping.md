@@ -174,21 +174,63 @@ Observed raw geometry from the drive:
 | Rowlett Rd left | `[0, 90]` | `-90` | straight + right other roads; exit left |
 | Lakeview Pkwy right | `[-90, 0]` | `90` | left + straight; exit right |
 
-That this HUD draws roads from the 16-bit `sideStreet` field is an assumption:
-Kia's own navigation sends `0000` on every turn here (sections 11 and 13).
-`65535` requests every direction and is not a valid default.
+`sideStreet` is confirmed by the parked service-call test (2026-12-21): type 13
+`TURN`, direction 90°, 900 ft, bar 60, side `0` drew the right-turn arrow with
+no roads; side `0xFFFF` drew a huge multi-lane junction; side `0x0811` drew a
+4-way junction; side `0x0810` drew a T. The HUD renders one arm per set bit.
 
-The stock parser loses roads: each angle arrives as its own item and replaces
-`DT` (`e/v.a(II Object)`), so `[-90, 0]` above ends up as `[0]`.
+### 6.1 Arrow direction codes and roundabouts
 
-The implementation is gated by `tbt_sides` (default off) because the exact
-bit-to-sector mapping is not yet visually verified on this car. It uses a
-working hypothesis derived from the stock `Navigation$SideStreet` bit set and
-the observed angle convention: bit 0 ahead (within 12 degrees), bits 1..7 right
-(12..169 degrees in 22.5 degree sectors), bits 8..14 left (192..349 degrees),
-approach omitted. If enabled, it adds the junction angles (`DT`) and the exit
-angle (`DU`). This is not proven; a parked visual check or a Korean/other-market
-native reference is still needed.
+`direction` is `angle / 7.5°`. The working implementation's turn sweep uses:
+
+| Code | Angle | Meaning | Draws |
+|---:|---:|---|---|
+| `00` | 0° | straight / none / arrive | Straight |
+| `03` | 22.5° | slight right on fork/ramp/merge | Gentle bend right |
+| `06` | 45° | slight right | Bend right |
+| `0C` | 90° | right | Right |
+| `12` | 135° | sharp right | Sharp right |
+| `18` | 180° | not sent for turns | Nothing on a turn; full circle on a roundabout |
+| `1E` | 225° | sharp left, U-turn | Sharp left |
+| `24` | 270° | left | Left |
+| `2A` | 315° | slight left | Bend left |
+| `2D` | 337.5° | slight left on fork/ramp/merge | Gentle bend left |
+
+Roundabouts use a different rule: angle is the actual exit bearing minus the
+approach bearing (or the modifier's angle if the map gave no bearings), snapped
+to the 22.5° grid, so the code is a multiple of 3 (`00`, `03`, `06`, `09` ...
+`2D`). The HUD gets `0x60 + angle / 30`, giving 12 clock positions. Codes
+`09`, `0F`, `15`, `1B`, `21`, `27` occur only for roundabouts, not the turn
+sweep.
+
+### 6.2 Side-road slots and bits
+
+One bit per 22.5° slot: `slot = round(angle / 22.5) mod 16`. Slot 8 (180°,
+the road you came in on) has no bit, so slots after it shift down by one:
+
+| Slot | Angle | Bit | Slot | Angle | Bit |
+|---:|---:|---:|---:|---:|---:|
+| 0 | 0° | 0 | 8 | 180° | — |
+| 1 | 22.5° | 1 | 9 | 202.5° | 8 |
+| 2 | 45° | 2 | 10 | 225° | 9 |
+| 3 | 67.5° | 3 | 11 | 247.5° | 10 |
+| 4 | 90° | 4 | 12 | 270° | 11 |
+| 5 | 112.5° | 5 | 13 | 292.5° | 12 |
+| 6 | 135° | 6 | 14 | 315° | 13 |
+| 7 | 157.5° | 7 | 15 | 337.5° | 14 |
+
+Rules from the implementation that renders the borders:
+
+1. **Exit:** always gets the bit for the slot the **arrow actually draws in**
+   (the arrow's displayed angle), not the road's real bearing. This keeps the
+   blue route sitting on a grey road.
+2. **Other roads:** each junction road gets the bit for its own slot.
+3. **Roads close to the exit:** a road within 16° of the exit is left out, so no
+   second road gets drawn beside the route.
+
+`ArHud.sideStreets(int arrowAngle)` implements the exit-slot and 16° rules.
+The DiPO `e/v` parser accumulates all item-10 angles for the maneuver before
+`eppRemember` calls `ArHud.remember` (stock replaced `DT` per angle).
 
 ## 7. Distance observations
 

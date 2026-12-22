@@ -35,7 +35,7 @@ STATIC_CALL = "invoke-static/range {v0 .. v9}, Lepp/ArHud;->update(Lcom/hkmc/clu
 VIRTUAL_CALL_RE = re.compile(r"invoke-virtual/range \{v0 \.\. v9\}, Lcom/hkmc/cluster/NavigationCluster;->updateTBTInfo\(IIFFIIIII\)V")
 
 # Increment when native/ar/ArHud.java or native/gate/Gate.java changes; rebuild both delta N blocks with the NEMESIS porter.
-AR_HUD_SHA256 = "e21e7fc1928147c9adc98b9458ea3d7047af056397c88903b1276ca0248e0b52"
+AR_HUD_SHA256 = "2e1084019acf2e51e381b4363a6d58eb68bdd8eb66066028b5ca41696b857b82"
 GATE_SHA256 = "ac27e0c539f9a61be980094efb216e93d484a44add3ea1e793d50a1cff5397ed"
 
 JAVA_STUB = """package com.hkmc.cluster;
@@ -208,9 +208,13 @@ public final class ArHudTest {
             Field sides = Gate.class.getDeclaredField("SIDES");
             sides.setAccessible(true); sides.setBoolean(null, true);
         } catch (Exception e) { throw new RuntimeException(e); }
+        ArHud.remember(0, new int[] {-90, 0}, 90);
         call(67, 65535, 12.5f, 100f, 0, 7, 0, 32, -2);
-        if (c.side != ((1 << 4) | (1 << 11))) throw new AssertionError("sideStreets=" + c.side);
-        ArHud.remember(1, new int[] {90}, -90);
+        if (c.side != ((1 << 0) | (1 << 4) | (1 << 11))) throw new AssertionError("sideStreets=" + c.side);
+        ArHud.remember(0, new int[] {80}, 90);
+        call(67, 65535, 12.5f, 100f, 0, 7, 0, 32, -2);
+        if (c.side != (1 << 4)) throw new AssertionError("near-exit road not omitted: " + c.side);
+        ArHud.remember(1, new int[] {-90, 0}, 90);
         call(67, 65535, 12.5f, 100f, 0, 7, 0, 32, -2);
         if (c.side != 0) throw new AssertionError("roundabout roads: " + c.side);
         System.out.println("ArHudTest ok");
