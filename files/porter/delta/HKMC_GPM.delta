@@ -3566,7 +3566,7 @@ N Lepp/Nav; epp/Nav.smali 85
     return-void
 .end method
 
-N Lepp/ArHud; epp/ArHud.smali 1230
+N Lepp/ArHud; epp/ArHud.smali 1188
 .class public final Lepp/ArHud;
 .super Ljava/lang/Object;
 .source "ArHud.java"
@@ -3995,116 +3995,82 @@ N Lepp/ArHud; epp/ArHud.smali 1230
 .end method
 
 .method private static sideBit(I)I
-    .registers 6
+    .registers 8
 
     .line 183
     rem-int/lit16 p0, p0, 0x168
 
-    const/16 v0, 0xb4
-
-    if-le p0, v0, :cond_8
-
-    add-int/lit16 p0, p0, -0x168
-
-    :cond_8
-    const/16 v0, -0xb4
-
-    if-gt p0, v0, :cond_e
-
     add-int/lit16 p0, p0, 0x168
 
-    :cond_e
+    rem-int/lit16 p0, p0, 0x168
+
     const/16 v0, 0xc
 
-    const/16 v1, -0xc
+    const/4 v1, 0x1
 
-    const/4 v2, 0x1
+    if-lt p0, v0, :cond_32
 
-    if-lt p0, v1, :cond_18
+    const/16 v2, 0x15c
 
-    if-gt p0, v0, :cond_18
+    if-le p0, v2, :cond_10
 
-    return v2
+    goto :goto_32
 
-    :cond_18
-    const/high16 v3, 0x41b40000    # 22.5f
+    :cond_10
+    const/4 v2, 0x0
 
-    const/4 v4, 0x6
+    const/4 v3, 0x0
 
-    if-le p0, v0, :cond_2f
+    const/4 v4, 0x1
 
-    const/16 v0, 0xa9
+    :goto_13
+    const/16 v5, 0xf
 
-    if-ge p0, v0, :cond_2f
+    if-ge v3, v5, :cond_31
 
-    int-to-float p0, p0
+    .line 187
+    rem-int/lit8 v5, v3, 0x2
 
-    const/high16 v0, 0x41400000    # 12.0f
+    if-nez v5, :cond_1e
 
-    sub-float/2addr p0, v0
+    const/16 v5, 0x16
 
-    div-float/2addr p0, v3
+    goto :goto_20
 
-    float-to-int p0, p0
+    :cond_1e
+    const/16 v5, 0x17
 
-    if-le p0, v4, :cond_2a
+    :goto_20
+    add-int/2addr v5, v0
 
-    goto :goto_2b
+    const/4 v6, 0x7
 
-    :cond_2a
-    move v4, p0
+    if-eq v3, v6, :cond_2d
 
-    :goto_2b
-    add-int/2addr v4, v2
+    if-lt p0, v0, :cond_2b
 
-    :goto_2c
-    shl-int p0, v2, v4
+    if-ge p0, v5, :cond_2b
+
+    shl-int p0, v1, v4
 
     return p0
 
-    :cond_2f
-    const/4 v0, 0x0
+    :cond_2b
+    add-int/lit8 v4, v4, 0x1
 
-    if-ge p0, v1, :cond_49
+    :cond_2d
+    add-int/lit8 v3, v3, 0x1
 
-    const/16 v1, -0xa9
+    move v0, v5
 
-    if-le p0, v1, :cond_49
+    goto :goto_13
 
-    add-int/lit16 p0, p0, 0x168
+    :cond_31
+    return v2
 
-    int-to-float p0, p0
-
-    const/high16 v1, 0x43400000    # 192.0f
-
-    sub-float/2addr p0, v1
-
-    div-float/2addr p0, v3
-
-    float-to-int p0, p0
-
-    if-gez p0, :cond_41
-
-    goto :goto_42
-
-    :cond_41
-    move v0, p0
-
-    :goto_42
-    if-le v0, v4, :cond_45
-
-    goto :goto_46
-
-    :cond_45
-    move v4, v0
-
-    :goto_46
-    add-int/lit8 v4, v4, 0x8
-
-    goto :goto_2c
-
-    :cond_49
-    return v0
+    :cond_32
+    :goto_32
+    return v1
 .end method
 
 .method private static sideStreets(I)I
@@ -4367,111 +4333,101 @@ N Lepp/ArHud; epp/ArHud.smali 1230
     :catchall_12
     move-exception v0
 
-    goto/16 :goto_150
+    goto/16 :goto_14e
 
     :cond_15
     const/high16 v2, -0x40800000    # -1.0f
 
     :goto_17
-    const/4 v3, 0x0
+    const/16 v3, 0x40
 
-    cmpl-float v4, v2, v3
+    const/4 v4, -0x1
 
-    if-ltz v4, :cond_21
+    const/4 v5, 0x0
+
+    move/from16 v6, p1
+
+    if-lt v6, v3, :cond_2f
+
+    cmpl-float v3, v2, v5
+
+    if-ltz v3, :cond_2f
+
+    const v3, 0x43e48000    # 457.0f
+
+    cmpg-float v3, v2, v3
+
+    if-gtz v3, :cond_2f
 
     .line 47
-    invoke-static {v1, v12}, Lepp/Gate;->adjustDistance(FI)F
-
-    move-result v4
-
-    goto :goto_22
-
-    :cond_21
-    move v4, v1
-
-    :goto_22
-    const/16 v5, 0x40
-
-    const/4 v6, -0x1
-
-    move/from16 v7, p1
-
-    if-lt v7, v5, :cond_39
-
-    cmpl-float v5, v2, v3
-
-    if-ltz v5, :cond_39
-
-    const v5, 0x43e48000    # 457.0f
-
-    cmpg-float v5, v2, v5
-
-    if-gtz v5, :cond_39
-
-    .line 48
     invoke-static/range {p1 .. p1}, Lepp/ArHud;->kind(I)I
 
-    move-result v5
+    move-result v3
 
-    goto :goto_3a
+    goto :goto_30
 
-    :cond_39
-    const/4 v5, -0x1
+    :cond_2f
+    const/4 v3, -0x1
 
-    :goto_3a
-    const/4 v8, 0x1
+    :goto_30
+    const/4 v7, 0x1
 
-    const/4 v9, 0x0
+    const/4 v8, 0x0
 
-    if-gez v5, :cond_73
+    if-gez v3, :cond_6f
 
-    .line 50
-    sget-object v1, Lepp/ArHud;->turnOn:Lcom/hkmc/cluster/NavigationCluster;
+    cmpl-float v3, v2, v5
 
-    if-eqz v1, :cond_45
+    if-ltz v3, :cond_3c
 
-    invoke-static {v9}, Lepp/Gate;->publishBar(I)V
-
-    :cond_45
-    const/4 v1, 0x0
-
-    .line 51
-    sput-object v1, Lepp/ArHud;->turnOn:Lcom/hkmc/cluster/NavigationCluster;
-
-    cmpl-float v1, v2, v3
-
-    if-ltz v1, :cond_57
-
-    if-eq v12, v8, :cond_51
-
-    const/4 v1, 0x2
-
-    if-ne v12, v1, :cond_57
-
-    .line 52
-    :cond_51
-    invoke-static {v4}, Lepp/ArHud;->tenths(F)F
+    .line 49
+    invoke-static {v1, v12}, Lepp/Gate;->adjustDistance(FI)F
 
     move-result v1
 
+    .line 50
+    :cond_3c
+    sget-object v3, Lepp/ArHud;->turnOn:Lcom/hkmc/cluster/NavigationCluster;
+
+    if-eqz v3, :cond_43
+
+    invoke-static {v8}, Lepp/Gate;->publishBar(I)V
+
+    :cond_43
+    const/4 v3, 0x0
+
+    .line 51
+    sput-object v3, Lepp/ArHud;->turnOn:Lcom/hkmc/cluster/NavigationCluster;
+
+    cmpl-float v2, v2, v5
+
+    if-ltz v2, :cond_53
+
+    if-eq v12, v7, :cond_4f
+
+    const/4 v2, 0x2
+
+    if-ne v12, v2, :cond_53
+
+    .line 52
+    :cond_4f
+    invoke-static {v1}, Lepp/ArHud;->tenths(F)F
+
+    move-result v1
+
+    :cond_53
     move v5, v1
 
-    goto :goto_58
-
-    :cond_57
-    move v5, v4
-
-    :goto_58
-    if-nez p8, :cond_5c
+    if-nez p8, :cond_58
 
     const/4 v10, -0x1
 
-    goto :goto_5e
+    goto :goto_5a
 
-    :cond_5c
+    :cond_58
     move/from16 v10, p9
 
-    :goto_5e
+    :goto_5a
     move-object/from16 v1, p0
 
     move/from16 v2, p1
@@ -4490,75 +4446,79 @@ N Lepp/ArHud; epp/ArHud.smali 1230
 
     .line 53
     invoke-virtual/range {v1 .. v10}, Lcom/hkmc/cluster/NavigationCluster;->updateTBTInfo(IIFFIIIII)V
-    :try_end_71
-    .catchall {:try_start_d .. :try_end_71} :catchall_12
+    :try_end_6d
+    .catchall {:try_start_d .. :try_end_6d} :catchall_12
 
     .line 55
     monitor-exit v13
 
     return-void
 
-    :cond_73
-    shr-int/lit8 v14, v5, 0x10
+    :cond_6f
+    shr-int/lit8 v14, v3, 0x10
 
-    shr-int/lit8 v5, v5, 0x4
+    shr-int/lit8 v3, v3, 0x4
 
-    and-int/lit16 v15, v5, 0x1ff
+    and-int/lit16 v15, v3, 0x1ff
 
-    const/16 v5, 0xd
+    const/16 v3, 0xd
 
-    if-ne v14, v5, :cond_89
+    if-ne v14, v3, :cond_85
 
     .line 59
-    :try_start_7d
+    :try_start_79
     invoke-static {}, Lepp/Gate;->sides()Z
-
-    move-result v5
-
-    if-eqz v5, :cond_89
-
-    invoke-static {v15}, Lepp/ArHud;->sideStreets(I)I
-
-    move-result v5
-
-    move v10, v5
-
-    goto :goto_8a
-
-    :cond_89
-    const/4 v10, 0x0
-
-    :goto_8a
-    cmpl-float v1, v1, v3
-
-    if-nez v1, :cond_8f
-
-    goto :goto_98
-
-    .line 60
-    :cond_8f
-    invoke-static {}, Lepp/Gate;->offsetMeters()F
-
-    move-result v1
-
-    add-float/2addr v2, v1
-
-    invoke-static {v3, v2}, Ljava/lang/Math;->max(FF)F
 
     move-result v3
 
-    :goto_98
-    invoke-static {v3}, Lepp/ArHud;->barFor(F)I
+    if-eqz v3, :cond_85
 
-    move-result v7
+    invoke-static {v15}, Lepp/ArHud;->sideStreets(I)I
+
+    move-result v3
+
+    move v10, v3
+
+    goto :goto_86
+
+    :cond_85
+    const/4 v10, 0x0
+
+    :goto_86
+    cmpl-float v3, v1, v5
+
+    if-nez v3, :cond_8b
+
+    goto :goto_94
+
+    .line 60
+    :cond_8b
+    invoke-static {}, Lepp/Gate;->offsetMeters()F
+
+    move-result v3
+
+    add-float/2addr v2, v3
+
+    invoke-static {v5, v2}, Ljava/lang/Math;->max(FF)F
+
+    move-result v5
+
+    :goto_94
+    invoke-static {v5}, Lepp/ArHud;->barFor(F)I
+
+    move-result v9
 
     .line 61
-    invoke-static {v4, v12}, Lepp/ArHud;->step(FI)F
+    invoke-static {v1, v12}, Lepp/Gate;->offsetDistance(FI)F
+
+    move-result v1
+
+    invoke-static {v1, v12}, Lepp/ArHud;->step(FI)F
 
     move-result v16
 
     .line 62
-    invoke-static {v7}, Lepp/Gate;->publishBar(I)V
+    invoke-static {v9}, Lepp/Gate;->publishBar(I)V
 
     .line 63
     sget-object v1, Lepp/ArHud;->turnOn:Lcom/hkmc/cluster/NavigationCluster;
@@ -4580,10 +4540,10 @@ N Lepp/ArHud; epp/ArHud.smali 1230
     goto :goto_b5
 
     :cond_b4
-    const/4 v8, 0x0
+    const/4 v7, 0x0
 
     :goto_b5
-    if-eqz v8, :cond_cb
+    if-eqz v7, :cond_cb
 
     .line 64
     sget v1, Lepp/ArHud;->lDistance:F
@@ -4598,11 +4558,11 @@ N Lepp/ArHud; epp/ArHud.smali 1230
 
     sget v1, Lepp/ArHud;->lBar:I
 
-    if-ne v7, v1, :cond_cb
+    if-ne v9, v1, :cond_cb
 
     sget v1, Lepp/ArHud;->lCombi:I
     :try_end_c7
-    .catchall {:try_start_7d .. :try_end_c7} :catchall_12
+    .catchall {:try_start_79 .. :try_end_c7} :catchall_12
 
     if-ne v11, v1, :cond_cb
 
@@ -4611,7 +4571,7 @@ N Lepp/ArHud; epp/ArHud.smali 1230
     return-void
 
     :cond_cb
-    if-nez v8, :cond_125
+    if-nez v7, :cond_125
 
     :try_start_cd
     const-string v1, "EPP-TBT"
@@ -4705,13 +4665,11 @@ N Lepp/ArHud; epp/ArHud.smali 1230
 
     move/from16 v5, v16
 
-    move/from16 v18, v7
-
     move/from16 v7, p6
 
     move/from16 v8, p7
 
-    move/from16 v9, v18
+    move/from16 v18, v9
 
     move/from16 v19, v10
 
@@ -4743,15 +4701,15 @@ N Lepp/ArHud; epp/ArHud.smali 1230
 
     .line 77
     sput v18, Lepp/ArHud;->lBar:I
-    :try_end_14e
-    .catchall {:try_start_cd .. :try_end_14e} :catchall_12
+    :try_end_14c
+    .catchall {:try_start_cd .. :try_end_14c} :catchall_12
 
     .line 78
     monitor-exit v13
 
     return-void
 
-    :goto_150
+    :goto_14e
     monitor-exit v13
 
     throw v0

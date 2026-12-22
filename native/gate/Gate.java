@@ -113,7 +113,7 @@ public final class Gate {
         }
     }
 
-    /** Bar published by ArHud in the last 1.5 s, or -1 when inactive/stale. */
+    /** Bar published by ArHud in the last 2.5 s, or -1 when inactive/stale. */
     public static int barOverride() {
         BufferedReader r = null;
         try {

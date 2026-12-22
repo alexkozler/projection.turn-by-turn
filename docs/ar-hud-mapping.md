@@ -89,14 +89,17 @@ Wire argument order (`NavigationCluster.updateTBTInfo`):
 
 `epp/ArHud.update`:
 
-- computes `shown = distanceError == 0 ? Gate.roundDistance(distance, unit) : distance`
+- pass-through uses `shown = Gate.adjustDistance(distance, unit)` (offset + `tbt_round`)
 - converts only when `type >= 64`, `distanceError == 0`, valid unit, and
-  `0 <= meters <= 457` (currently includes 0 m)
-- on conversion sends `type = native DisplayType`, `sideStreet = 0`,
-  `direction = 45° bucket`, `distance = shown`, `distanceError = 0`,
-  `combiSideStreet` original, `unit` original, `bar = scale * 10`,
-  `barError = 0`
-- otherwise passes all arguments through (with `shown`)
+  `0 <= meters <= 457`
+- on conversion sends `type = native DisplayType`, `sideStreet` from
+  `sideStreets(angle)` when `tbt_sides=1` (0 otherwise; section 6.2),
+  `direction` = 45° bucket, `distance = step(Gate.offsetDistance(distance, unit), unit)`
+  (no `tbt_round`; section 13), `distanceError = 0`, `combiSideStreet` original,
+  `unit` original, `bar = scale * 10`, `barError = 0`; frames go out only when
+  changed, and `updateTBTSubInfo` carries the angle while a turn is shown
+- otherwise passes all arguments through, with `shown` and bar `0` mapped to
+  "none" (`-1`)
 
 Constants: `GUIDE_METERS = 457f`; `scale = clamp(1..9, (int)(meters * 10 / 457))`;
 `bar = scale * 10`.
@@ -207,6 +210,9 @@ sweep.
 
 One bit per 22.5° slot: `slot = round(angle / 22.5) mod 16`. Slot 8 (180°,
 the road you came in on) has no bit, so slots after it shift down by one:
+integer half-open ranges `[12,34)` bit 1, `[34,57)` 2, `[57,79)` 3, `[79,102)`
+4, `[102,124)` 5, `[124,147)` 6, `[147,169)` 7, `169..191` omitted,
+`[192,214)` 8 .. `[327,349)` 14; `349..359` and `0..11` give bit 0.
 
 | Slot | Angle | Bit | Slot | Angle | Bit |
 |---:|---:|---:|---:|---:|---:|
@@ -219,7 +225,7 @@ the road you came in on) has no bit, so slots after it shift down by one:
 | 6 | 135° | 6 | 14 | 315° | 13 |
 | 7 | 157.5° | 7 | 15 | 337.5° | 14 |
 
-Rules from the implementation that renders the borders:
+Rules supplied with the working implementation (2026-12-21):
 
 1. **Exit:** always gets the bit for the slot the **arrow actually draws in**
    (the arrow's displayed angle), not the road's real bearing. This keeps the
@@ -300,20 +306,15 @@ Key observations:
 - `tbt_round` was off during this capture (`/data/nemesis/epp/settings` had
   only `logging=0`).
 
-## 10. Open work
+## 10. Status after 1.4.0
 
 1. **Smooth animation**: done differently, section 13.
-2. **Side streets**: add a helper on `e/v` to compute the 16-bit junction mask
-   from `DT` + `DU`; confirm the bit layout against native Kia navigation or a
-   parked test before shipping.
-3. **Distance offset**: add a signed AR-distance offset (metres/feet) on the
-   converted frame; decide whether the numeric HUD distance follows.
-4. **Trap bar**: confirm whether the visible bar uses `TBT_INFO` or
-   `TBT_TRAP_INFO`; if trap, wrap both Navi trap overloads to overlay
-   `barGraphLevel` while preserving the stock speed limit.
-5. **Rounding separation**: `tbt_round` currently rounds the same `shown`
-   value used by the animation; if smooth rotation is priority, keep exact
-   distance for the animation and rounded distance only for display.
+2. **Side streets**: done, section 6.2; `ArHud.sideStreets` plus the DiPO parser
+   accumulation.
+3. **Distance offset**: done (`tbt_offset`, section 12).
+4. **Trap bar**: done (`epp/Trap`, section 12).
+5. **Rounding separation**: done; converted turn frames use the stock steps,
+   not `tbt_round`.
 
 ## 11. Stock-native reference capture (2026-12-21, after the Apple Maps drive)
 
@@ -387,6 +388,32 @@ junction roads.
 - Kia's navigation also sends functions `0x15`, `0x1c` and `0x2c` and fills all
   three `0x02` distances; projection does not. Next suspects if the chevrons
   still appear suddenly.
-- Parked test, not tried: `IClusterService` takes `updateNavigationTBTInfo` as
-  transaction `0x13` with nine plain ints and floats, so `service call` over adb
-  may send turn frames without a drive.
+- Parked `service call` tests were then run on the `IClusterService` binder
+  (section 14): the cluster rendered every frame; the windshield AR HUD did not
+  respond while parked.
+
+## 14. Cluster vs AR HUD and parked service-call tests (2026-12-21)
+
+- **Same frame, no separate HUD transaction (proven from firmware):** the AR
+  HUD and cluster both consume MicomD `TBT_INFO` (func `0x04`). `Navigation$Func`
+  has no HUD/AR TBT frame id, and `IClusterService` has no HUD method. HUD-only
+  Android APIs are settings (`USM_HUD_SET_*`, AR display mode/content selection)
+  and phone/media text, not the AR arrow.
+- **Driving proves the AR HUD path:** during the 1.4.0 drive the AR HUD showed
+  the arrow/chevrons from the same `TBT_INFO` frames (plus `0x03`, `0x02`,
+  `0x01` companion frames and guidance state). Parked `service call` sends only
+  transaction `0x13` (`updateTBTInfo`) -> func `0x04`, with the car in P / 0 MPH.
+  Plausible parked gates: HUD display mode not AR / Turn-by-turn content off,
+  missing companion `TBT_SUB_INFO`/`TBT_SUB_INFO2`/operation/nav-alive state, or
+  a HUD ECU speed/gear gate for AR arrows.
+- **Passed parked tests:** transaction `0x13` showed the cluster arrow for all
+  native display types `0x00..0x2E`, directions `0..315°` (45° steps), bars
+  `0..100`, distances `900..0 ft`; and junction masks `0xFFFF` (multi-lane),
+  `0x0811` (4-way), `0x0810` (T), single bits `0..15`, combi `1/2`.
+- **Next AR HUD test (parked first):** verify Settings -> Vehicle -> Head-up
+  display -> display mode = Augmented reality, HUD on, content = Turn-by-turn
+  (or USM `getHUD_ModeStatus()==3`, `getHUD_Enable()`, `getHUD_TurnbyTurn()`),
+  then send `TBT_INFO` plus `TBT_SUB_INFO` (txn 0x12), `TBT_SUB_INFO2C`
+  (txn 0x4D), `updateOperationStatus(1)` (txn 0x19) and
+  `responseNaviAliveStatus(true)` (txn 0x27). Then compare Kia's own navigation
+  in P, and finally test D/brake and rolling if P alone still shows nothing.

@@ -35,8 +35,8 @@ STATIC_CALL = "invoke-static/range {v0 .. v9}, Lepp/ArHud;->update(Lcom/hkmc/clu
 VIRTUAL_CALL_RE = re.compile(r"invoke-virtual/range \{v0 \.\. v9\}, Lcom/hkmc/cluster/NavigationCluster;->updateTBTInfo\(IIFFIIIII\)V")
 
 # Increment when native/ar/ArHud.java or native/gate/Gate.java changes; rebuild both delta N blocks with the NEMESIS porter.
-AR_HUD_SHA256 = "2e1084019acf2e51e381b4363a6d58eb68bdd8eb66066028b5ca41696b857b82"
-GATE_SHA256 = "ac27e0c539f9a61be980094efb216e93d484a44add3ea1e793d50a1cff5397ed"
+AR_HUD_SHA256 = "e667de8bea023e2da2b78ea6bc70e60189a722a6e0da5329605ea512fbc21e19"
+GATE_SHA256 = "957a1929da073b7361f4c026d3f3083b2ad1545786352af2ad50a4c52a3db64f"
 
 JAVA_STUB = """package com.hkmc.cluster;
 public class NavigationCluster {
@@ -110,6 +110,8 @@ public final class ArHudTest {
         setStep(10);
         call(64, 65535, 12.5f, 116f, 0, 7, 0, 32, -2);
         same(c.distance, 120f, "metres 116 nearest 10");
+        call(67, 65535, 12.5f, 446f, 0, 7, 3, 32, -2);
+        same(c.distance, 400f, "rounding does not leak into turn steps");
         call(64, 65535, 12.5f, 0.4f, 0, 7, 1, 32, -2);
         same(c.distance, 0.4f, "km untouched");
         call(64, 65535, 12.5f, 300f, 0, 7, 4, 32, -2);
@@ -211,6 +213,10 @@ public final class ArHudTest {
         ArHud.remember(0, new int[] {-90, 0}, 90);
         call(67, 65535, 12.5f, 100f, 0, 7, 0, 32, -2);
         if (c.side != ((1 << 0) | (1 << 4) | (1 << 11))) throw new AssertionError("sideStreets=" + c.side);
+        ArHud.remember(0, new int[] {11, 12, 348, 349, 169, 192}, 90);
+        call(67, 65535, 12.5f, 100f, 0, 7, 0, 32, -2);
+        if (c.side != (0x4000 | 0x0100 | 0x0010 | 0x0002 | 0x0001))
+            throw new AssertionError("boundary bits=" + Integer.toHexString(c.side));
         ArHud.remember(0, new int[] {80}, 90);
         call(67, 65535, 12.5f, 100f, 0, 7, 0, 32, -2);
         if (c.side != (1 << 4)) throw new AssertionError("near-exit road not omitted: " + c.side);
@@ -379,11 +385,19 @@ def main():
         print("FAIL DiPO and GPM Lepp/ArHud blocks differ")
     elif len(blocks) == 2:
         print("ok   DiPO and GPM Lepp/ArHud blocks match")
-    if len(gate_blocks) == 2 and gate_blocks["DiPO"] != gate_blocks["GPM"]:
+    if gate_blocks["DiPO"] != gate_blocks["GPM"]:
         failed = True
         print("FAIL DiPO and GPM Lepp/Gate blocks differ")
-    elif len(gate_blocks) == 2:
+    else:
         print("ok   DiPO and GPM Lepp/Gate blocks match")
+    dipo = (ROOT / "files/porter/delta/HKMC_DiPO.delta").read_text(encoding="utf-8")
+    if ("K a(IILjava/lang/Object;)V" not in dipo or "if-eqz v2, :new_only" not in dipo
+            or "if-nez v2, :new_only" in dipo or "move-object v2, v9" not in dipo
+            or "move v2, v9" in dipo):
+        failed = True
+        print("FAIL DiPO e/v DT accumulation hunk is missing or malformed")
+    else:
+        print("ok   DiPO accumulates item-10 junction angles")
     return 1 if failed else 0
 
 

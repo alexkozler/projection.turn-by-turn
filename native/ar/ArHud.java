@@ -44,9 +44,9 @@ public final class ArHud {
     public static synchronized void update(NavigationCluster cluster, int type, int sideStreet, float direction,
             float distance, int distanceError, int combiSideStreet, int unit, int bar, int barError) {
         float meters = distanceError == 0 ? meters(distance, unit) : -1f;
-        float shown = meters >= 0f ? Gate.adjustDistance(distance, unit) : distance;
         int kind = type >= 64 && meters >= 0f && meters <= GUIDE_METERS ? kind(type) : -1;
         if (kind < 0) {
+            float shown = meters >= 0f ? Gate.adjustDistance(distance, unit) : distance;
             if (turnOn != null) Gate.publishBar(0);
             turnOn = null;
             if (meters >= 0f && (unit == 1 || unit == 2)) shown = tenths(shown);
@@ -58,7 +58,7 @@ public final class ArHud {
         int angle = (kind >> 4) & 0x1ff;
         int side = nativeType == 13 && Gate.sides() ? sideStreets(angle) : 0;
         int outBar = barFor(distance == 0f ? 0f : Math.max(0f, meters + Gate.offsetMeters()));
-        shown = step(shown, unit);
+        float shown = step(Gate.offsetDistance(distance, unit), unit);
         Gate.publishBar(outBar); // every phone update, sent or not: it keeps the trap overlay's lease fresh
         boolean sameTurn = cluster == turnOn && nativeType == lType && angle == lAngle && side == lSide;
         if (sameTurn && shown == lDistance && unit == lUnit && outBar == lBar && combiSideStreet == lCombi) return;
@@ -175,26 +175,21 @@ public final class ArHud {
     }
 
     /**
-     * One bit per 22.5-degree slot: slot = round(angle / 22.5) mod 16, slot 8 (180 deg, the approach) has no
-     * bit and later slots shift down one. Implemented as bit 0 ahead (within 12 deg), 1..7 right (12..169 deg),
-     * 8..14 left (192..349 deg); approach omitted.
+     * Working bit map: normalize to 0..359; ahead bit 0 for 349..11; half-open sectors with alternating 22/23
+     * widths: [12,34) bit 1, [34,57) 2, [57,79) 3, [79,102) 4, [102,124) 5, [124,147) 6, [147,169) 7;
+     * 169..191 omitted (approach); [192,214) 8 ... [327,349) 14.
      */
     private static int sideBit(int angle) {
-        int a = angle % 360;
-        if (a > 180) a -= 360;
-        if (a <= -180) a += 360;
-        if (a >= -12 && a <= 12) return 1;
-        if (a > 12 && a < 169) {
-            int i = (int) ((a - 12f) / 22.5f);
-            if (i > 6) i = 6;
-            return 1 << (1 + i);
-        }
-        if (a < -12 && a > -169) {
-            int shifted = 360 + a;
-            int i = (int) ((shifted - 192f) / 22.5f);
-            if (i < 0) i = 0;
-            if (i > 6) i = 6;
-            return 1 << (8 + i);
+        int cw = ((angle % 360) + 360) % 360;
+        if (cw < 12 || cw > 348) return 1;
+        int lo = 12, bit = 1;
+        for (int k = 0; k < 15; k++) {
+            int hi = lo + (k % 2 == 0 ? 22 : 23);
+            if (k != 7) {
+                if (cw >= lo && cw < hi) return 1 << bit;
+                bit++;
+            }
+            lo = hi;
         }
         return 0;
     }
