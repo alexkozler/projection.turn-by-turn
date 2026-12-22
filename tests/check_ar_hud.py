@@ -35,7 +35,7 @@ STATIC_CALL = "invoke-static/range {v0 .. v9}, Lepp/ArHud;->update(Lcom/hkmc/clu
 VIRTUAL_CALL_RE = re.compile(r"invoke-virtual/range \{v0 \.\. v9\}, Lcom/hkmc/cluster/NavigationCluster;->updateTBTInfo\(IIFFIIIII\)V")
 
 # Increment when native/ar/ArHud.java or native/gate/Gate.java changes; rebuild both delta N blocks with the NEMESIS porter.
-AR_HUD_SHA256 = "e667de8bea023e2da2b78ea6bc70e60189a722a6e0da5329605ea512fbc21e19"
+AR_HUD_SHA256 = "4aa05f332d1effe1cf3db67e421165b355716dd41e8929d82745efc5aaa77db7"
 GATE_SHA256 = "957a1929da073b7361f4c026d3f3083b2ad1545786352af2ad50a4c52a3db64f"
 
 JAVA_STUB = """package com.hkmc.cluster;

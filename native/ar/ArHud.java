@@ -63,7 +63,8 @@ public final class ArHud {
         boolean sameTurn = cluster == turnOn && nativeType == lType && angle == lAngle && side == lSide;
         if (sameTurn && shown == lDistance && unit == lUnit && outBar == lBar && combiSideStreet == lCombi) return;
         if (!sameTurn)
-            Log.i("EPP-TBT", "turn type=" + nativeType + " angle=" + angle + " sides=" + Gate.sides()
+            Log.i("EPP-TBT", "turn icon=0x" + Integer.toHexString(type) + " type=" + nativeType
+                    + " angle=" + angle + " sides=" + Gate.sides()
                     + " junction=" + junction + " roads=" + Arrays.toString(roads) + " exit=" + exit
                     + " mask=0x" + Integer.toHexString(side));
         cluster.updateTBTInfo(nativeType, side, angle, shown, 0, combiSideStreet, unit, outBar, 0);

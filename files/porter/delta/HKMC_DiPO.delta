@@ -3419,7 +3419,7 @@ N Lepp/Gate; epp/Gate.smali 1021
     :goto_15
     return p0
 .end method
-N Lepp/ArHud; epp/ArHud.smali 1188
+N Lepp/ArHud; epp/ArHud.smali 1199
 .class public final Lepp/ArHud;
 .super Ljava/lang/Object;
 .source "ArHud.java"
@@ -3732,7 +3732,7 @@ N Lepp/ArHud; epp/ArHud.smali 1188
 .method private static meters(FI)F
     .registers 4
 
-    .line 90
+    .line 91
     invoke-static {p0}, Ljava/lang/Float;->isNaN(F)Z
 
     move-result v0
@@ -3797,7 +3797,7 @@ N Lepp/ArHud; epp/ArHud.smali 1188
     :goto_31
     mul-float p0, p0, p1
 
-    .line 100
+    .line 101
     :cond_33
     invoke-static {p0}, Ljava/lang/Float;->isInfinite(F)Z
 
@@ -3850,7 +3850,7 @@ N Lepp/ArHud; epp/ArHud.smali 1188
 .method private static sideBit(I)I
     .registers 8
 
-    .line 183
+    .line 184
     rem-int/lit16 p0, p0, 0x168
 
     add-int/lit16 p0, p0, 0x168
@@ -3881,7 +3881,7 @@ N Lepp/ArHud; epp/ArHud.smali 1188
 
     if-ge v3, v5, :cond_31
 
-    .line 187
+    .line 188
     rem-int/lit8 v5, v3, 0x2
 
     if-nez v5, :cond_1e
@@ -3929,7 +3929,7 @@ N Lepp/ArHud; epp/ArHud.smali 1188
 .method private static sideStreets(I)I
     .registers 6
 
-    .line 162
+    .line 163
     sget v0, Lepp/ArHud;->junction:I
 
     const/4 v1, 0x0
@@ -3951,18 +3951,18 @@ N Lepp/ArHud; epp/ArHud.smali 1188
 
     goto :goto_2f
 
-    .line 163
+    .line 164
     :cond_11
     invoke-static {p0}, Lepp/ArHud;->sideBit(I)I
 
     move-result p0
 
-    .line 164
+    .line 165
     sget-object v0, Lepp/ArHud;->roads:[I
 
     if-eqz v0, :cond_2e
 
-    .line 165
+    .line 166
     array-length v2, v0
 
     :goto_1a
@@ -3970,7 +3970,7 @@ N Lepp/ArHud; epp/ArHud.smali 1188
 
     aget v3, v0, v1
 
-    .line 166
+    .line 167
     sget v4, Lepp/ArHud;->exit:I
 
     invoke-static {v3, v4}, Lepp/ArHud;->within16(II)Z
@@ -4032,7 +4032,7 @@ N Lepp/ArHud; epp/ArHud.smali 1188
 
     float-to-double p0, p0
 
-    .line 110
+    .line 111
     invoke-static {p0, p1}, Ljava/lang/Math;->floor(D)D
 
     move-result-wide p0
@@ -4043,7 +4043,7 @@ N Lepp/ArHud; epp/ArHud.smali 1188
 
     return p0
 
-    .line 108
+    .line 109
     :cond_1d
     :goto_1d
     invoke-static {p0}, Lepp/ArHud;->tenths(F)F
@@ -4060,7 +4060,7 @@ N Lepp/ArHud; epp/ArHud.smali 1188
 
     monitor-enter v1
 
-    .line 83
+    .line 84
     :try_start_3
     sget-object v0, Lepp/ArHud;->turnOn:Lcom/hkmc/cluster/NavigationCluster;
 
@@ -4080,7 +4080,7 @@ N Lepp/ArHud; epp/ArHud.smali 1188
     :goto_c
     if-eqz v0, :cond_13
 
-    .line 85
+    .line 86
     sget v4, Lepp/ArHud;->lAngle:I
 
     int-to-float v4, v4
@@ -4121,12 +4121,12 @@ N Lepp/ArHud; epp/ArHud.smali 1188
 
     move/from16 v13, p10
 
-    .line 84
+    .line 85
     invoke-virtual/range {v3 .. v13}, Lcom/hkmc/cluster/NavigationCluster;->updateTBTSubInfo(FIIIIIIFII)V
     :try_end_2e
     .catchall {:try_start_3 .. :try_end_2e} :catchall_30
 
-    .line 86
+    .line 87
     monitor-exit v1
 
     return-void
@@ -4146,7 +4146,7 @@ N Lepp/ArHud; epp/ArHud.smali 1188
 
     mul-float p0, p0, v0
 
-    .line 115
+    .line 116
     invoke-static {p0}, Ljava/lang/Math;->round(F)I
 
     move-result p0
@@ -4186,7 +4186,7 @@ N Lepp/ArHud; epp/ArHud.smali 1188
     :catchall_12
     move-exception v0
 
-    goto/16 :goto_14e
+    goto/16 :goto_15a
 
     :cond_15
     const/high16 v2, -0x40800000    # -1.0f
@@ -4424,7 +4424,7 @@ N Lepp/ArHud; epp/ArHud.smali 1188
     return-void
 
     :cond_cb
-    if-nez v7, :cond_125
+    if-nez v7, :cond_131
 
     :try_start_cd
     const-string v1, "EPP-TBT"
@@ -4434,7 +4434,17 @@ N Lepp/ArHud; epp/ArHud.smali 1188
 
     invoke-direct {v2}, Ljava/lang/StringBuilder;-><init>()V
 
-    const-string v3, "turn type="
+    const-string v3, "turn icon=0x"
+
+    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-static/range {p1 .. p1}, Ljava/lang/Integer;->toHexString(I)Ljava/lang/String;
+
+    move-result-object v3
+
+    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    const-string v3, " type="
 
     invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
@@ -4450,6 +4460,7 @@ N Lepp/ArHud; epp/ArHud.smali 1188
 
     invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
+    .line 67
     invoke-static {}, Lepp/Gate;->sides()Z
 
     move-result v3
@@ -4470,7 +4481,7 @@ N Lepp/ArHud; epp/ArHud.smali 1188
 
     sget-object v3, Lepp/ArHud;->roads:[I
 
-    .line 67
+    .line 68
     invoke-static {v3}, Ljava/util/Arrays;->toString([I)Ljava/lang/String;
 
     move-result-object v3
@@ -4489,7 +4500,7 @@ N Lepp/ArHud; epp/ArHud.smali 1188
 
     invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    .line 68
+    .line 69
     invoke-static {v10}, Ljava/lang/Integer;->toHexString(I)Ljava/lang/String;
 
     move-result-object v3
@@ -4503,7 +4514,7 @@ N Lepp/ArHud; epp/ArHud.smali 1188
     .line 66
     invoke-static {v1, v2}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
 
-    :cond_125
+    :cond_131
     int-to-float v4, v15
 
     const/4 v6, 0x0
@@ -4528,41 +4539,41 @@ N Lepp/ArHud; epp/ArHud.smali 1188
 
     move/from16 v10, v17
 
-    .line 69
+    .line 70
     invoke-virtual/range {v1 .. v10}, Lcom/hkmc/cluster/NavigationCluster;->updateTBTInfo(IIFFIIIII)V
 
-    .line 70
+    .line 71
     sput-object v0, Lepp/ArHud;->turnOn:Lcom/hkmc/cluster/NavigationCluster;
 
-    .line 71
+    .line 72
     sput v14, Lepp/ArHud;->lType:I
 
-    .line 72
+    .line 73
     sput v19, Lepp/ArHud;->lSide:I
 
-    .line 73
+    .line 74
     sput v15, Lepp/ArHud;->lAngle:I
 
-    .line 74
+    .line 75
     sput v16, Lepp/ArHud;->lDistance:F
 
-    .line 75
+    .line 76
     sput v11, Lepp/ArHud;->lCombi:I
 
-    .line 76
+    .line 77
     sput v12, Lepp/ArHud;->lUnit:I
 
-    .line 77
-    sput v18, Lepp/ArHud;->lBar:I
-    :try_end_14c
-    .catchall {:try_start_cd .. :try_end_14c} :catchall_12
-
     .line 78
+    sput v18, Lepp/ArHud;->lBar:I
+    :try_end_158
+    .catchall {:try_start_cd .. :try_end_158} :catchall_12
+
+    .line 79
     monitor-exit v13
 
     return-void
 
-    :goto_14e
+    :goto_15a
     monitor-exit v13
 
     throw v0
@@ -4573,7 +4584,7 @@ N Lepp/ArHud; epp/ArHud.smali 1188
 
     sub-int/2addr p0, p1
 
-    .line 171
+    .line 172
     rem-int/lit16 p0, p0, 0x168
 
     const/16 p1, 0xb4
