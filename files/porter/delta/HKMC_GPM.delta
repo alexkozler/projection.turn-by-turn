@@ -2214,7 +2214,7 @@ A releaseGuidance()V 66
 
     iput-object v1, p0, Lcom/google/android/projection/sink/navigation/GpmNaviTBTManager;->mDestName:Ljava/lang/String;
 
-    const/4 v1, 0x0
+    const/16 v1, 0x8
 
     const/4 v2, 0x0
 
