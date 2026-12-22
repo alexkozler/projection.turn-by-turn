@@ -235,11 +235,16 @@ Rules supplied with the working implementation (2026-12-21):
    blue route sitting on a grey road.
 2. **Other roads:** each junction road gets the bit for its own slot.
 3. **Roads close to the exit:** a road within 16° of the exit is left out, so no
-   second road gets drawn beside the route.
+   second road gets drawn beside the route. (Working-implementation heuristic;
+   no 16° rule was found in the reconstructed native mask builders — see §15.)
 
-`ArHud.sideStreets(int arrowAngle)` implements the exit-slot and 16° rules.
-The DiPO `e/v` parser accumulates all item-10 angles for the maneuver before
-`eppRemember` calls `ArHud.remember` (stock replaced `DT` per angle).
+`ArHud.sideStreets(int arrowAngle)` implements the working exit-slot and 16°
+rules. Native `MakeNormalSideStreet` runs `CorrectMainAngle` (±22° slot
+collision and exit-angle normalization) before `SetSideStreetBit`; the
+patterned path skips `CorrectMainAngle`. Native `SetSideStreetBit` uses the
+route's exit angle (normalized on the normal path) and a 180°-window rule
+(§15). The DiPO `e/v` parser accumulates all item-10 angles for the maneuver
+before `eppRemember` calls `ArHud.remember` (stock replaced `DT` per angle).
 
 ## 7. Distance observations
 
@@ -420,3 +425,108 @@ junction roads.
   (txn 0x4D), `updateOperationStatus(1)` (txn 0x19) and
   `responseNaviAliveStatus(true)` (txn 0x27). Then compare Kia's own navigation
   in P, and finally test D/brake and rolling if P alone still shows nothing.
+
+## 15. Native firmware findings (2026-12-21; full decrypt)
+
+Earlier reports called the native libraries unreadable. That was wrong on two
+points: the OTA keys were already in hand, and the navigation `.so` files use a
+different, fixed navi key/IV.
+
+- **Image keys proven.** `image.dat`/`iv.dat` are an AES-128-CBC key/IV.
+  Decrypting `new_system_package.../enc_system/enc_system.ext4` produces
+  SHA-256 `5cb46d395384e66c4a96885d77d397d28df265711f0e53972bd7e3fdb35b9c0a`,
+  byte-identical to the unit's `system.ext4`; `enc_boot.img` and
+  `enc_recovery.img` decrypt to `ANDROID!`. The full `/system` tree was
+  extracted (2,063 regular files; 7-Zip could not create 75 symlinks without a
+  Windows privilege, but no regular payload is missing).
+- **Navi libraries decrypted.** `sw_backup.tar`'s `enc_lib*.so` files are
+  AES-128-CBC under a fixed navi key/IV separate from `image.dat`/`iv.dat`
+  (the same constants are published in `Helloyunho/gen5w-utils`). Decrypted
+  outputs are valid ELF: `libExSLNavi.so` 69,612,252 B (187,952 dynamic
+  symbols; stripped `.symtab` but almost all code symbols remain exported),
+  `libExSLAndroidJNI.so` 485,008 B, `libgnustl_shared.so` 5,649,176 B.
+- **Side-road bit intervals match, with a native 180° edge window.**
+  `Navi::CLUSTER::Turn::CInformation::SetSideStreetBit(int, int*, unsigned, unsigned char&)`:
+  bit 0 for angle `<12` or `>=349`; bits 1..7 for
+  `[12,34),[34,57),[57,79),[79,102),[102,124),[124,147),[147,169)`;
+  omit `[169,192)`; bits 8..14 for
+  `[192,214),[214,237),[237,259),[259,282),[282,304),[304,327),[327,349)`.
+  Those half-open intervals match `ArHud.sideBit` in §6.2, except that
+  `SetSideStreetBit` intercepts the inclusive 12° window around
+  `angles[0]=180` (`168..192`): non-exit roads there are omitted, whereas
+  `sideBit` assigns 168 to bit 7 and 192 to bit 8. An exit in the window gets
+  fallback bit 7/8. No 16° rule was found in the reconstructed mask builders.
+- **Side-street builders reconstructed (2026-12-21).**
+  `MakeNormalSideStreet`/`MakePatternedSideStreet` build
+  `int angles[30] = [180, exitAngle, otherRoadAngles...]` relative to the
+  approach heading and call `SetSideStreetBit(exitIndex=1, angles, count, &out)`.
+  `MakeNormalSideStreet` first runs `CorrectMainAngle`: two roads in the same
+  22/23° slot keep the one closer to the slot center and push the other ±22°
+  (never delete); it also normalizes the exit angle for icon direction codes
+  0/6/42. `MakePatternedSideStreet` skips `CorrectMainAngle`.
+  `SetSideStreetBit` derives the exit bit and direction code from that
+  normalized `angles[1]`; non-exit roads in the 180° window (`168..192` incl.)
+  are omitted, and an exit there gets fallback bit 7/8. **No 16°-around-exit
+  exclusion was found in the reconstructed normal/patterned builders or their
+  mask helpers** — `ArHud.within16` is the working-implementation heuristic,
+  not native parity. Medium-confidence paths (`FindMainLinks` recursion,
+  `HandleDuplicatedLink` tree merges, vertex-path `RGUGetDiffAngle`) could
+  still hide additional rules. `MakeSideStreet` dispatches normal/patterned
+  independent of `DisplayType` 13. Roundabouts use the separate
+  `MakeSideStreet_RoundAbout` → `HandleDuplicatedLink` →
+  `GetRgDirectionToSideStreetAndDirection` path.
+- **Direction encoding confirmed.** `ConvertBitFlagToDirection` maps bit flags
+  `0x2,0x4,0x8,0x10,0x20,0x40,0x80,0x100,0x200,0x400,0x800,0x1000,0x2000,0x4000`
+  to direction codes `3,6,9,12,15,18,21,27,30,33,36,39,42,45`; no flag maps to
+  `24` (180°), `0x1` returns `0`. Direction code = angle / 7.5°.
+- **Frame serialization.** `FrameCluster::SetTurnData` copies
+  `CLUSTER::Turn::stItem` into `CLU_PE_02_Data`; `sendTurnData` emits
+  `ClusterData` keys 1000..1007 (displayType, sideStreet, direction, distance,
+  unit, combi, bar, fraction). `sendTurnSubData` emits keys 5000..5009.
+  Captures show on-change sends (no free-running repeater), and
+  `CInformation::IsNeedUpdate()` gates the update/send path. Native
+  `FrameCluster::updateTurnData DisplayType : (8)` is still logged every
+  ~0.67 s with no type-8 frames sent (§9), so the log call is before or outside
+  the actual send decision; exact gate placement in the call chain is unresolved.
+- **Icon-ID tables are in the native binary.** `CInformation::RGIconIDToClusterDispType`
+  and `FrameCluster::ConvertRGIcoidToClusterID` map native map RG icon IDs
+  (0..0xB5) into the 0x40+ cluster icon space (with `IsConnectPlatform` and
+  `IsSupportArrowTypeY` branches). These outputs overlap the codes projection
+  apps pass as `DisplayType`; the two spaces are distinct from native low
+  `DisplayType` values such as 13/17/18/25/31/32/33. Relevant targets:
+  - RG34/35 → `0x56` when `IsConnectPlatform()`, else `0x58`; RG36 → `0x57`.
+    `SetCaseOverPass` maps RG34/35 to native types 44/43 (overpass
+    left/right). Projection 86 is a side-less ramp (`ic_ramp`); matching it to
+    overpass 43/44 is an **inference from the shared 0x56 code**, to verify
+    against native low types on the car (candidates 43/44, or 13 at 45°/315°).
+  - RG103/114/115/105/176/110/178/109/177 → `0x70`..`0x75`. The table maps
+    these RG inputs to high destination/waypoint icons 112-117; a Kia native
+    capture was observed emitting 112 at 0° before the final low `ARRIVED` 3.
+    Pass-through matches the observed stock behavior; only revisit if the AR
+    HUD is proven silent on arrival for all 112-117.
+  - RG29 → `0xAC` only when `IsConnectPlatform()`; no Gen5W `SetCase*` low
+    handler was found and native captures never emitted it. Pass-through.
+  - RG86/87 → `0xB0` (`SetCaseTunnelToll` handles RG86-88 and writes high
+    `0xB0` with direction `0xFF`); no low equivalent. Pass-through.
+  - Native map outputs contain `0xAD`/`0xAE` nowhere; projection 173/174
+    FORK_2 mapping stays projection-derived.
+- **Separate AR View pipeline found.** Native code also has
+  `FrameRG::updateARTurnInfo` → `Navi::RG::AR::Turn::CInformation` →
+  `ARGuidanceEngine::getAugmentedRealityTurnInfo/List`, plus
+  `HGuidanceAugmentedRealityAdaptor` DBus methods and view flags
+  (`Map_ARViewOnOff`, `Map_ViewMode_ARView`, `Cluster_ARView_Show/Hide`,
+  `isARViewByTurnPoint`). Its JSON fields include `turnNode`, `laneColor`,
+  `dynamicWallInfo`, `ARWrongEntryInfo`, `ARColorLaneInfo`, `inAngle`,
+  `exitLinkAngle`, `remainDistance`, etc. However no Java/framework consumer of
+  `getAugmentedRealityTurnInfo` exists in `/system`; the
+  `CExSLAppServiceImpl::notifyAugmentedReality*` symbols are 2-byte `bx lr`
+  stubs. This pipeline is not proven to feed the windshield AR HUD and must not
+  be conflated with the `TBT_INFO` path observed on the car.
+- **Still absent / open.** Cluster/HUD MCU renderer firmware (chevron growth,
+  bitmaps, animation) is not on `E:`. The normal side-street path is
+  reconstructed through `CorrectMainAngle` → `SetSideStreetBit`; the patterned
+  path uses `SetSideStreetBit` directly. Remaining medium-confidence pieces
+  are recursive `FindMainLinks` in the patterned path, the tree-merge branches
+  of `HandleDuplicatedLink`, and the vertex-path `RGUGetDiffAngle` call. Live
+  parked tests (side masks, overpass/low-type alternatives, arrival) remain
+  pending: ADB had no device during this pass.

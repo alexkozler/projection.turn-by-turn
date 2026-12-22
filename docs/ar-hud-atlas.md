@@ -12,7 +12,7 @@ screenshots and public source); **I** inference or an untested candidate.
 
 | Item | Where |
 |---|---|
-| Protocol mapping, drive comparison, AR HUD vs cluster | [`ar-hud-mapping.md`](ar-hud-mapping.md) (§1–§14) |
+| Protocol mapping, drive comparison, AR HUD vs cluster | [`ar-hud-mapping.md`](ar-hud-mapping.md) (§1–§15) |
 | Junction mask photo tiles + labels | [`atlas/junction-contact.jpg`](atlas/junction-contact.jpg), [`atlas/junction-photos.csv`](atlas/junction-photos.csv) |
 | Cluster icon/direction tiles + labels | [`atlas/hud-contact.jpg`](atlas/hud-contact.jpg), [`atlas/hud-photos.csv`](atlas/hud-photos.csv) |
 | Latest PR / package | PR #16 (`4e4b622`), package rebuilt locally; not installed on the car |
@@ -156,7 +156,8 @@ Rules supplied with the working implementation:
    over a grey road.
 2. **Other roads** each get the bit for their own slot.
 3. **Roads within 16° of the exit** are omitted, so no second road is drawn
-   beside the route.
+   beside the route. (Working-implementation heuristic; no 16° rule was found
+   in the reconstructed native mask builders — see `ar-hud-mapping.md` §15.)
 
 `P` Parked-car confirmation: `sideStreet=0xFFFF` → huge multi-lane junction;
 `0x0811` → 4-way junction; `0x0810` → T-junction; arbitrary single bits show
@@ -285,29 +286,34 @@ Read-only crawl of E: update packages and `C:/temp/hud-research/work`:
   animation-frame metadata. `VIT_NA_3D_MODEL_SYM.hafmma` holds 57
   `lane_arrow_01..57.egs` models plus U-turn/pocket-line/non-arrow symbols; no
   chevron/AR-HUD assets.
-- **Native nav:** readable smali/config exposes ADAS20 frame dispatch incl.
-  `TBT_SUB_INFO2C` (`message/a.b`), `ClusterAdvancedTBTSupport` region gates
-  in `oem_variant_resource.npkg` (NAM CVEV `No`, KOR `Yes`, EUR CV1 `No`/CV
-  `Yes`, AUS CV1 `Yes`), and turn-geometry keys in
-  `unit_positioninfoconfig.bin` (`DETECT_TURN_ANGLE_*`, `UTURN_*`,
-  `STRAIGHT_LINK_PATTERN_ANGLE`). The sideStreet/arrow/gradual-chevron logic
-  itself is expected in encrypted `libExSLNavi.so`/JNI libraries, not readable
-  smali/config. `ClusterService.updateNavigationTBTSubInfo2` is a no-op; active
-  companion frames are `TBT_SUB_INFO` (`0x03`) and `TBT_SUB_INFO2C` (`0x02`).
-- **Correction / next extraction target:** `C:/temp/hud-research/system-work/extracted/`
-  is only a partial tree (`app/`, `bin/`, `etc/`, `framework/`, `onebin/`; no
-  `/lib` or full `/system`). The full decrypted image is
-  `C:/temp/hud-research/system-work/system.ext4` (~2 GB), and `filelist.tsv`
-  lists 363 `/lib` entries; `system.ext4` contains `libExSLNavi.so` /
-  `libExSLAndroidJNI.so` name references. The 13-byte
-  `navi_backup/HKMC_Navi.apk` is a placeholder/symlink, not the app. Route
-  planning should be in the full head-unit image plus `navi_backup` map data
-  and `sw_backup` route/guidance configs; extract the full `/lib`, `/bin`,
-  `/app`, `/onebin` and parse those before concluding route-planning data is
-  absent. Only the separate cluster/HUD MCU renderer is absent from E:.
-- **Open native target:** obtain plaintext `libExSLNavi.so`/JNI or its key;
-  inspect `unit_positioninfoconfig.bin` numeric values and `TurnCodeAngle.bin`;
-  test `TBT_SUB_INFO2C`/companion sequence on the car.
+- **Native nav (now decrypted, 2026-12-21):** readable smali/config exposes
+  ADAS20 frame dispatch incl. `TBT_SUB_INFO2C` (`message/a.b`),
+  `ClusterAdvancedTBTSupport` region gates in `oem_variant_resource.npkg`
+  (NAM CVEV `No`, KOR `Yes`, EUR CV1 `No`/CV `Yes`, AUS CV1 `Yes`), and
+  turn-geometry keys in `unit_positioninfoconfig.bin` (`DETECT_TURN_ANGLE_*`,
+  `UTURN_*`, `STRAIGHT_LINK_PATTERN_ANGLE`). The `.so` files are no longer a
+  blocker: the OTA image keys were already valid, and `enc_lib*.so` use a
+  separate fixed navi AES key/IV; `libExSLNavi.so` is now a readable ELF with
+  187,952 dynamic symbols. The sideStreet bit intervals, direction encoding,
+  `FrameCluster` frame keys, icon-ID tables and the separate AR View guidance
+  JSON path are recorded in [`ar-hud-mapping.md`](ar-hud-mapping.md) §15.
+  `ClusterService.updateNavigationTBTSubInfo2` is a no-op; active companion
+  frames are `TBT_SUB_INFO` (`0x03`) and `TBT_SUB_INFO2C` (`0x02`).
+- **Extraction status:** `C:/temp/hud-research/system-work/system.ext4` is the
+  full decrypted unit image; the complete `/system` tree was extracted under
+  `C:/temp/hud-research/system-full` (2,063 regular files; 75 symlinks could
+  not be created without Windows privileges). The 13-byte
+  `navi_backup/HKMC_Navi.apk` is a placeholder, not the app. Only the separate
+  cluster/HUD MCU renderer remains absent from E:.
+- **Remaining native target:** native side-street builders and icon-ID tables
+  are reconstructed (`ar-hud-mapping.md` §15); remaining medium-confidence
+  pieces are patterned-path `FindMainLinks` recursion,
+  `HandleDuplicatedLink` tree merges, and vertex-path `RGUGetDiffAngle`.
+  Still inspect the numeric values in `unit_positioninfoconfig.bin` and
+  `TurnCodeAngle.bin`, test `TBT_SUB_INFO2C`/companion sequence and the parked
+  mask/overpass vectors on the car; no Java consumer of the `ARGuidanceEngine`
+  AR JSON exists in `/system`, so its relation to the windshield HUD is still
+  open.
 
 ## 11. Lane guidance (P)
 
