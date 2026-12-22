@@ -2,12 +2,12 @@
 """Check the AR HUD native-turn translation added to the DiPO and GPM deltas.
 
 Both deltas wrap NavigationCluster.updateTBTInfo with epp/ArHud.update: near a maneuver
-(<= 457 m) a projection icon becomes the car's native DisplayType with its angle, side
-streets 0 and distance bar; everything else passes through unchanged.  Compiles and runs
-native/ar/ArHud.java and native/gate/Gate.java against stubs for the translation and
-distance-rounding vectors, then checks the helper classes and roundDistance calls are
-embedded in both deltas and wired into DiPO e/u.a, DiPO sendHudDist, GPM updateTBTInfo
-and GPM sendHudDist.
+(<= 457 m) a projection icon becomes the car's native DisplayType with its angle and
+distance bar, in the stock navigation's distance steps and only when the frame changed;
+updateTBTSubInfo goes through epp/ArHud.subInfo.  Compiles and runs native/ar/ArHud.java
+and native/gate/Gate.java against stubs, including one approach captured on the car, then
+checks the helper classes and roundDistance calls are embedded in both deltas and wired
+into DiPO e/u.a, DiPO sendHudDist, GPM updateTBTInfo and GPM sendHudDist.
 
 Run from the package root: python3 tests/check_ar_hud.py
 """
@@ -30,22 +30,27 @@ DELTAS = {
             "Lcom/google/android/projection/sink/navigation/GpmNaviTBTManager;", "updateTBTInfo()V", 2,
             "A sendHudDist()V"),
 }
+SUB_INFO_CALLS = {"DiPO": 2, "GPM": 3}
 STATIC_CALL = "invoke-static/range {v0 .. v9}, Lepp/ArHud;->update(Lcom/hkmc/cluster/NavigationCluster;IIFFIIIII)V"
 VIRTUAL_CALL_RE = re.compile(r"invoke-virtual/range \{v0 \.\. v9\}, Lcom/hkmc/cluster/NavigationCluster;->updateTBTInfo\(IIFFIIIII\)V")
 
 # Increment when native/ar/ArHud.java or native/gate/Gate.java changes; rebuild both delta N blocks with the NEMESIS porter.
-AR_HUD_SHA256 = "ea5247cfafdeb0573658e89eb21c8c495644497efc5645d7a7bbf8eeb9100ea2"
-GATE_SHA256 = "9ea579b7b0380c05244bebc8a5c7893325c0851a3659ce8d8e0b0bf2503f6948"
+AR_HUD_SHA256 = "4aa05f332d1effe1cf3db67e421165b355716dd41e8929d82745efc5aaa77db7"
+GATE_SHA256 = "957a1929da073b7361f4c026d3f3083b2ad1545786352af2ad50a4c52a3db64f"
 
 JAVA_STUB = """package com.hkmc.cluster;
 public class NavigationCluster {
-    public int type, side, distErr, combi, unit, bar, barErr, calls;
-    public float direction, distance;
+    public int type, side, distErr, combi, unit, bar, barErr, calls, compassErr;
+    public float direction, distance, compass;
     public void updateTBTInfo(int type, int sideStreet, float direction, float distance,
             int distanceError, int combiSideStreet, int unit, int bar, int barError) {
         this.type = type; this.side = sideStreet; this.direction = direction; this.distance = distance;
         this.distErr = distanceError; this.combi = combiSideStreet; this.unit = unit; this.bar = bar;
         this.barErr = barError; this.calls++;
+    }
+    public void updateTBTSubInfo(float distance, int distanceErr, int unit, int hours, int minutes, int timeType,
+            int timeFormat, float compassDegree, int compassDegreeErr, int estPointType) {
+        this.compass = compassDegree; this.compassErr = compassDegreeErr;
     }
 }
 """
@@ -89,29 +94,27 @@ public final class ArHudTest {
     static void same(float got, float want, String why) {
         if (Float.compare(got, want) != 0) throw new AssertionError(why + ": got " + got + " want " + want);
     }
+    static void approx(float got, float want, String why) {
+        if (Math.abs(got - want) > 0.001f) throw new AssertionError(why + ": got " + got + " want " + want);
+    }
+    /** tbt_round, on a frame that keeps its icon: native turn frames use the stock navigation's steps instead. */
     static void rounding() throws Exception {
         setStep(0);
-        call(67, 65535, 12.5f, 123f, 0, 7, 0, 32, -2);
+        call(64, 65535, 12.5f, 123f, 0, 7, 0, 32, -2);
         same(c.distance, 123f, "off");
         setStep(5);
-        call(67, 65535, 12.5f, 123f, 0, 7, 0, 32, -2);
-        same(c.distance, 125f, "metres nearest 5");
-        call(67, 65535, 12.5f, 116f, 0, 7, 3, 32, -2);
-        same(c.distance, 115f, "feet nearest 5");
-        call(67, 65535, 12.5f, 102f, 0, 7, 0, 32, -2);
-        same(c.distance, 100f, "metres 102 nearest 5");
         call(64, 65535, 12.5f, 123f, 0, 7, 0, 32, -2);
-        same(c.distance, 125f, "pass-through nearest 5");
+        same(c.distance, 125f, "metres nearest 5");
+        call(64, 65535, 12.5f, 116f, 0, 7, 3, 32, -2);
+        same(c.distance, 115f, "feet nearest 5");
         setStep(10);
-        call(67, 65535, 12.5f, 116f, 0, 7, 0, 32, -2);
+        call(64, 65535, 12.5f, 116f, 0, 7, 0, 32, -2);
         same(c.distance, 120f, "metres 116 nearest 10");
-        call(67, 65535, 12.5f, 123f, 0, 7, 3, 32, -2);
-        same(c.distance, 120f, "feet 123 nearest 10");
-        call(67, 65535, 12.5f, 0.4f, 0, 7, 1, 32, -2);
+        call(67, 65535, 12.5f, 446f, 0, 7, 3, 32, -2);
+        same(c.distance, 400f, "rounding does not leak into turn steps");
+        call(64, 65535, 12.5f, 0.4f, 0, 7, 1, 32, -2);
         same(c.distance, 0.4f, "km untouched");
-        call(67, 65535, 12.5f, 0.2f, 0, 7, 2, 32, -2);
-        same(c.distance, 0.2f, "miles untouched");
-        call(67, 65535, 12.5f, 300f, 0, 7, 4, 32, -2);
+        call(64, 65535, 12.5f, 300f, 0, 7, 4, 32, -2);
         same(c.distance, 300f, "yards untouched");
         setStep(5);
         call(67, 65535, 12.5f, 123f, -1, 7, 0, 32, -2);
@@ -121,6 +124,37 @@ public final class ArHudTest {
         call(67, 65535, 12.5f, -1f, 0, 7, 0, 32, -2);
         same(c.distance, -1f, "negative untouched");
         setStep(0);
+    }
+    /** Metres on the wire: the cluster service cuts the tenths off (ClusterService$NaviCluster.updateTBTInfo). */
+    static float wireMeters() {
+        float d = (int) c.distance + (int) ((10f * c.distance) % 10f) / 10f;
+        return d * (c.unit == 2 ? 1609.344f : 0.3048f);
+    }
+    /** The metres Apple Maps sent on one approach (2026-12-21, 17:03:01-17:03:42): miles down to 290 m, then feet. */
+    static void approach() {
+        int[] phone = {464, 452, 439, 426, 414, 403, 393, 386, 372, 360, 349, 337, 326, 313, 301, 288, 275, 263, 251,
+            239, 227, 216, 204, 192, 180, 168, 156, 143, 131, 119, 107, 96, 84, 73, 61, 49, 38, 27, 18, 10, 3, 0};
+        reset();
+        float last = Float.MAX_VALUE;
+        for (int m : phone) {
+            int unit = m > 290 ? 2 : 3;
+            float d = unit == 2 ? m / 1609.344f : m / 0.3048f;
+            ArHud.update(c, 67, 0, 0f, d, 0, 0, unit, 0, 0);
+            if (c.type != (m > 457 ? 67 : 13)) throw new AssertionError(m + " m: type " + c.type);
+            if (m > 450) same(c.distance, 0.3f, m + " m");
+            if (wireMeters() > last) throw new AssertionError(m + " m: distance rose to " + wireMeters());
+            last = wireMeters();
+            int calls = c.calls;
+            ArHud.update(c, 67, 0, 0f, d, 0, 0, unit, 0, 0);
+            if (m <= 457 && c.calls != calls) throw new AssertionError(m + " m: unchanged turn frame sent again");
+        }
+        same(c.distance, 0f, "end of the approach");
+        if (c.calls > 30) throw new AssertionError(c.calls + " frames for one approach");
+    }
+    static void compass(float want, int err, String why) {
+        ArHud.subInfo(c, 1f, 0, 2, 17, 4, 0, 1, 0f, -1, 0);
+        if (c.compass != want || c.compassErr != err)
+            throw new AssertionError(why + ": compass " + c.compass + " err " + c.compassErr);
     }
     public static void main(String[] args) {
         int[][] turns = {
@@ -135,7 +169,9 @@ public final class ArHudTest {
             {192, 33, 0}, {200, 33, 225}, {203, 33, 315},
         };
         for (int[] t : rounds) converted(t[0], t[1], t[2], 100f, 0, 100f);
-        converted(67, 13, 90, 457f, 0, 457f);
+        call(67, 65535, 12.5f, 457f, 0, 7, 0, 32, -2);
+        if (c.type != 13) throw new AssertionError("457 m not converted");
+        same(c.distance, 450f, "metres step");
         converted(67, 13, 90, 400f, 1, 0.4f);
         converted(67, 13, 90, 321.8688f, 2, 0.2f);
         converted(67, 13, 90, 304.8f, 3, 1000f);
@@ -151,7 +187,42 @@ public final class ArHudTest {
         passed(67, 65535, 12.5f, Float.POSITIVE_INFINITY, 0, 7, 0, 32, -2);
         passed(67, 65535, 12.5f, -1f, 0, 7, 0, 32, -2);
         passed(67, 65535, 12.5f, 100f, 0, 7, 5, 32, -2);
-        try { rounding(); } catch (Exception e) { throw new RuntimeException(e); }
+        try {
+            rounding();
+            Field off = Gate.class.getDeclaredField("OFFSET_M");
+            off.setAccessible(true);
+            off.setFloat(null, -15.24f);
+            call(64, 65535, 12.5f, 100f, 0, 7, 0, 32, -2);
+            approx(c.distance, 84.76f, "offset -50 ft");
+            call(67, 65535, 12.5f, 100f, 0, 7, 0, 32, -2);
+            same(c.distance, 80f, "offset on a turn frame");
+            off.setFloat(null, 0f);
+        } catch (Exception e) { throw new RuntimeException(e); }
+        approach();
+        compass(90f, 0, "during a turn");
+        ArHud.update(c, 67, 0, 0f, 0.5f, 0, 0, 2, 0, 0);
+        compass(0f, -1, "away from a turn");
+        if (c.type != 67 || c.barErr != -1) throw new AssertionError("far frame: type " + c.type + " barErr " + c.barErr);
+        ArHud.remember(0, new int[] {90}, -90);
+        call(67, 65535, 12.5f, 100f, 0, 7, 0, 32, -2);
+        if (c.side != 0) throw new AssertionError("roads sent with tbt_sides off: " + c.side);
+        try {
+            Field sides = Gate.class.getDeclaredField("SIDES");
+            sides.setAccessible(true); sides.setBoolean(null, true);
+        } catch (Exception e) { throw new RuntimeException(e); }
+        ArHud.remember(0, new int[] {-90, 0}, 90);
+        call(67, 65535, 12.5f, 100f, 0, 7, 0, 32, -2);
+        if (c.side != ((1 << 0) | (1 << 4) | (1 << 11))) throw new AssertionError("sideStreets=" + c.side);
+        ArHud.remember(0, new int[] {11, 12, 348, 349, 169, 192}, 90);
+        call(67, 65535, 12.5f, 100f, 0, 7, 0, 32, -2);
+        if (c.side != (0x4000 | 0x0100 | 0x0010 | 0x0002 | 0x0001))
+            throw new AssertionError("boundary bits=" + Integer.toHexString(c.side));
+        ArHud.remember(0, new int[] {80}, 90);
+        call(67, 65535, 12.5f, 100f, 0, 7, 0, 32, -2);
+        if (c.side != (1 << 4)) throw new AssertionError("near-exit road not omitted: " + c.side);
+        ArHud.remember(1, new int[] {-90, 0}, 90);
+        call(67, 65535, 12.5f, 100f, 0, 7, 0, 32, -2);
+        if (c.side != 0) throw new AssertionError("roundabout roads: " + c.side);
         System.out.println("ArHudTest ok");
     }
 }
@@ -258,9 +329,17 @@ def main():
             print("FAIL %s delta has no Lepp/ArHud class block" % name)
         else:
             blocks[name] = block
-            if ".method public static update(Lcom/hkmc/cluster/NavigationCluster;IIFFIIIII)V" not in block:
+            if " update(Lcom/hkmc/cluster/NavigationCluster;IIFFIIIII)V" not in block:
                 failed = True
                 print("FAIL %s Lepp/ArHud lacks update(NavigationCluster, IIFFIIIII)V" % name)
+            direct = text.replace(block, "").count("NavigationCluster;->updateTBTSubInfo(F")
+            wrapped = text.count("Lepp/ArHud;->subInfo(")
+            if direct or wrapped != SUB_INFO_CALLS[name]:
+                failed = True
+                print("FAIL %s updateTBTSubInfo: %d direct and %d ArHud calls, want 0 and %d"
+                      % (name, direct, wrapped, SUB_INFO_CALLS[name]))
+            else:
+                print("ok   %s sends the sub-info frame through Lepp/ArHud" % name)
         gblock = added_class(text, "Lepp/Gate;", "epp/Gate.smali")
         if gblock is None or ".method public static roundDistance(FI)F" not in gblock:
             failed = True
@@ -270,7 +349,7 @@ def main():
         try:
             hb = added_method(text, hud_sig)
             hjoined = "\n".join(hb)
-            if hjoined.count("Lepp/Gate;->roundDistance(FI)F") != 1 or "updateTBTSubInfo2C" not in hjoined:
+            if hjoined.count("Lepp/Gate;->adjustDistance(FI)F") != 1 or "updateTBTSubInfo2C" not in hjoined:
                 failed = True
                 print("FAIL %s %s does not round its distance" % (name, hud_sig))
             else:
@@ -294,16 +373,31 @@ def main():
             failed = True
             print("FAIL %s delta method block: %s" % (name, e))
 
+    navi = (ROOT / "files/porter/delta/HKMC_Navi_ExSL.delta").read_text(encoding="utf-8")
+    if "N Lepp/Trap; epp/Trap.smali " not in navi or "Lepp/Trap;->update(Lcom/hkmc/cluster/NavigationCluster;Lcom/hkmc/cluster/NavigationCluster$NaviTbtTrapInfo;)V" not in navi:
+        failed = True
+        print("FAIL Navi delta lacks the trap-frame overlay wrapper")
+    else:
+        print("ok   Navi wraps trap frames with Lepp/Trap")
+
     if len(blocks) == 2 and blocks["DiPO"] != blocks["GPM"]:
         failed = True
         print("FAIL DiPO and GPM Lepp/ArHud blocks differ")
     elif len(blocks) == 2:
         print("ok   DiPO and GPM Lepp/ArHud blocks match")
-    if len(gate_blocks) == 2 and gate_blocks["DiPO"] != gate_blocks["GPM"]:
+    if gate_blocks["DiPO"] != gate_blocks["GPM"]:
         failed = True
         print("FAIL DiPO and GPM Lepp/Gate blocks differ")
-    elif len(gate_blocks) == 2:
+    else:
         print("ok   DiPO and GPM Lepp/Gate blocks match")
+    dipo = (ROOT / "files/porter/delta/HKMC_DiPO.delta").read_text(encoding="utf-8")
+    if ("K a(IILjava/lang/Object;)V" not in dipo or "if-eqz v2, :new_only" not in dipo
+            or "if-nez v2, :new_only" in dipo or "move-object v2, v9" not in dipo
+            or "move v2, v9" in dipo):
+        failed = True
+        print("FAIL DiPO e/v DT accumulation hunk is missing or malformed")
+    else:
+        print("ok   DiPO accumulates item-10 junction angles")
     return 1 if failed else 0
 
 

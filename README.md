@@ -4,6 +4,11 @@ CarPlay and Android Auto directions on the cluster and HUD.
 
 A [NEMESIS](https://github.com/xwtk/hmg_nemesis) package (`id=projection.turn-by-turn`) for the Gen5W head unit. Install it from the NEMESIS Package Store.
 
+## Documentation
+
+- [AR HUD Atlas](docs/ar-hud-atlas.md): protocol tables, arrow/roundabout/side-road rules, parked test catalog, photo indexes and open questions.
+- [AR HUD mapping](docs/ar-hud-mapping.md): detailed frame mapping and drive evidence.
+
 ## Building
 
 - Package zip: `python3 tools/make_nemesis_package.py <this folder> -o projection.turn-by-turn.zip` from the NEMESIS repository.
@@ -15,8 +20,8 @@ A [NEMESIS](https://github.com/xwtk/hmg_nemesis) package (`id=projection.turn-by
 - `python3 tests/check_turn_map.py`: parses the shipped DiPO delta and checks the complete maneuver-to-arrow table and
   the merge-text selection, including the CarPlay on-ramp and change-highway vectors.
 - `python3 tests/check_ar_hud.py`: runs `native/ar/ArHud.java` and `native/gate/Gate.java` against stubs for
-  the AR HUD native-type translation and distance-rounding vectors, and checks both the DiPO and GPM deltas
-  embed and call the helpers.
+  the AR HUD translation, side-street, distance-offset and distance-rounding vectors, and checks the DiPO/GPM
+  deltas and the Navi trap-frame overlay embed and call the helpers.
   `.github/workflows/turn-map.yml` runs both on pull requests and on pushes to `main`, `release/**` and `fix/**`.
 
 ## History
