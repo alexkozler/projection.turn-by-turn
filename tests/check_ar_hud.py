@@ -4,9 +4,10 @@
 Both deltas wrap NavigationCluster.updateTBTInfo with epp/ArHud.update: near a maneuver
 (<= 457 m) a projection icon becomes the car's native DisplayType with its angle, side
 streets 0 and distance bar; everything else passes through unchanged.  Compiles and runs
-native/ar/ArHud.java against a stub NavigationCluster for the translation vectors, then
-checks the same helper class is embedded in both deltas and wired into DiPO e/u.a and
-GPM GpmNaviTBTManager.updateTBTInfo.
+native/ar/ArHud.java and native/gate/Gate.java against stubs for the translation and
+distance-rounding vectors, then checks the helper classes and roundDistance calls are
+embedded in both deltas and wired into DiPO e/u.a, DiPO sendHudDist, GPM updateTBTInfo
+and GPM sendHudDist.
 
 Run from the package root: python3 tests/check_ar_hud.py
 """
@@ -20,17 +21,21 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 AR_HUD = ROOT / "native/ar/ArHud.java"
+GATE = ROOT / "native/gate/Gate.java"
 DELTAS = {
     "DiPO": (ROOT / "files/porter/delta/HKMC_DiPO.delta",
-             "Lcom/daudio/app/dipo/e/u;", "a(Ljava/lang/Integer;Ljava/lang/Object;)V", 1),
+             "Lcom/daudio/app/dipo/e/u;", "a(Ljava/lang/Integer;Ljava/lang/Object;)V", 1,
+             "A sendHudDist(FI)V"),
     "GPM": (ROOT / "files/porter/delta/HKMC_GPM.delta",
-            "Lcom/google/android/projection/sink/navigation/GpmNaviTBTManager;", "updateTBTInfo()V", 2),
+            "Lcom/google/android/projection/sink/navigation/GpmNaviTBTManager;", "updateTBTInfo()V", 2,
+            "A sendHudDist()V"),
 }
 STATIC_CALL = "invoke-static/range {v0 .. v9}, Lepp/ArHud;->update(Lcom/hkmc/cluster/NavigationCluster;IIFFIIIII)V"
 VIRTUAL_CALL_RE = re.compile(r"invoke-virtual/range \{v0 \.\. v9\}, Lcom/hkmc/cluster/NavigationCluster;->updateTBTInfo\(IIFFIIIII\)V")
 
-# Increment when native/ar/ArHud.java changes; rebuild both delta N blocks with the NEMESIS porter.
-AR_HUD_SHA256 = "2bf06ff786acc4ea20f8e0aba487a34956e68360d839f46a54ce1e4bb1a4ff42"
+# Increment when native/ar/ArHud.java or native/gate/Gate.java changes; rebuild both delta N blocks with the NEMESIS porter.
+AR_HUD_SHA256 = "ea5247cfafdeb0573658e89eb21c8c495644497efc5645d7a7bbf8eeb9100ea2"
+GATE_SHA256 = "9ea579b7b0380c05244bebc8a5c7893325c0851a3659ce8d8e0b0bf2503f6948"
 
 JAVA_STUB = """package com.hkmc.cluster;
 public class NavigationCluster {
@@ -47,6 +52,8 @@ public class NavigationCluster {
 
 JAVA_TEST = """import com.hkmc.cluster.NavigationCluster;
 import epp.ArHud;
+import epp.Gate;
+import java.lang.reflect.Field;
 
 public final class ArHudTest {
     static NavigationCluster c;
@@ -73,6 +80,47 @@ public final class ArHudTest {
                 || c.unit != unit || c.bar != bar || c.barErr != barErr) {
             throw new AssertionError("pass-through changed icon " + icon);
         }
+    }
+    static void setStep(int step) throws Exception {
+        Field f = Gate.class.getDeclaredField("ROUND_STEP");
+        f.setAccessible(true);
+        f.setInt(null, step);
+    }
+    static void same(float got, float want, String why) {
+        if (Float.compare(got, want) != 0) throw new AssertionError(why + ": got " + got + " want " + want);
+    }
+    static void rounding() throws Exception {
+        setStep(0);
+        call(67, 65535, 12.5f, 123f, 0, 7, 0, 32, -2);
+        same(c.distance, 123f, "off");
+        setStep(5);
+        call(67, 65535, 12.5f, 123f, 0, 7, 0, 32, -2);
+        same(c.distance, 125f, "metres nearest 5");
+        call(67, 65535, 12.5f, 116f, 0, 7, 3, 32, -2);
+        same(c.distance, 115f, "feet nearest 5");
+        call(67, 65535, 12.5f, 102f, 0, 7, 0, 32, -2);
+        same(c.distance, 100f, "metres 102 nearest 5");
+        call(64, 65535, 12.5f, 123f, 0, 7, 0, 32, -2);
+        same(c.distance, 125f, "pass-through nearest 5");
+        setStep(10);
+        call(67, 65535, 12.5f, 116f, 0, 7, 0, 32, -2);
+        same(c.distance, 120f, "metres 116 nearest 10");
+        call(67, 65535, 12.5f, 123f, 0, 7, 3, 32, -2);
+        same(c.distance, 120f, "feet 123 nearest 10");
+        call(67, 65535, 12.5f, 0.4f, 0, 7, 1, 32, -2);
+        same(c.distance, 0.4f, "km untouched");
+        call(67, 65535, 12.5f, 0.2f, 0, 7, 2, 32, -2);
+        same(c.distance, 0.2f, "miles untouched");
+        call(67, 65535, 12.5f, 300f, 0, 7, 4, 32, -2);
+        same(c.distance, 300f, "yards untouched");
+        setStep(5);
+        call(67, 65535, 12.5f, 123f, -1, 7, 0, 32, -2);
+        same(c.distance, 123f, "distance error untouched");
+        call(67, 65535, 12.5f, Float.NaN, 0, 7, 0, 32, -2);
+        if (!Float.isNaN(c.distance)) throw new AssertionError("NaN changed");
+        call(67, 65535, 12.5f, -1f, 0, 7, 0, 32, -2);
+        same(c.distance, -1f, "negative untouched");
+        setStep(0);
     }
     public static void main(String[] args) {
         int[][] turns = {
@@ -103,6 +151,7 @@ public final class ArHudTest {
         passed(67, 65535, 12.5f, Float.POSITIVE_INFINITY, 0, 7, 0, 32, -2);
         passed(67, 65535, 12.5f, -1f, 0, 7, 0, 32, -2);
         passed(67, 65535, 12.5f, 100f, 0, 7, 5, 32, -2);
+        try { rounding(); } catch (Exception e) { throw new RuntimeException(e); }
         System.out.println("ArHudTest ok");
     }
 }
@@ -148,6 +197,17 @@ def added_class(text, cls, path):
     return "\n".join(lines)
 
 
+def added_method(text, sig):
+    m = re.search(r"^" + re.escape(sig) + r" (\d+)\n", text, re.M)
+    if not m:
+        raise ValueError("missing " + sig)
+    count = int(m.group(1))
+    lines = text[m.end():].split("\n")[:count]
+    if len(lines) != count:
+        raise ValueError("short block for " + sig)
+    return lines
+
+
 def run_java_vectors():
     javac = shutil.which("javac")
     java = shutil.which("java")
@@ -156,9 +216,12 @@ def run_java_vectors():
     with tempfile.TemporaryDirectory() as d:
         d = Path(d)
         (d / "src/com/hkmc/cluster").mkdir(parents=True)
+        (d / "src/android/util").mkdir(parents=True)
         (d / "src/epp").mkdir(parents=True)
         (d / "src/com/hkmc/cluster/NavigationCluster.java").write_text(JAVA_STUB)
+        (d / "src/android/util/Log.java").write_text("package android.util; public final class Log { public static int i(String t, String m) { return 0; } }")
         (d / "src/epp/ArHud.java").write_text(AR_HUD.read_text(encoding="utf-8"))
+        (d / "src/epp/Gate.java").write_text(GATE.read_text(encoding="utf-8"))
         (d / "src/ArHudTest.java").write_text(JAVA_TEST)
         srcs = [str(p) for p in (d / "src").rglob("*.java")]
         subprocess.run([javac, "-d", str(d / "cls"), *srcs], check=True)
@@ -174,6 +237,10 @@ def main():
     if actual != AR_HUD_SHA256:
         failed = True
         print("FAIL native/ar/ArHud.java changed (sha256 %s); rebuild both delta Lepp/ArHud blocks and update AR_HUD_SHA256" % actual)
+    actual = hashlib.sha256(GATE.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+    if actual != GATE_SHA256:
+        failed = True
+        print("FAIL native/gate/Gate.java changed (sha256 %s); rebuild both delta Lepp/Gate blocks and update GATE_SHA256" % actual)
     try:
         run_java_vectors()
         print("ok   ArHud.java translation vectors")
@@ -182,7 +249,8 @@ def main():
         print("FAIL ArHud.java translation vectors: %s" % e)
 
     blocks = {}
-    for name, (path, cls, key, calls) in DELTAS.items():
+    gate_blocks = {}
+    for name, (path, cls, key, calls, hud_sig) in DELTAS.items():
         text = path.read_text(encoding="utf-8")
         block = added_class(text, "Lepp/ArHud;", "epp/ArHud.smali")
         if block is None:
@@ -193,6 +261,23 @@ def main():
             if ".method public static update(Lcom/hkmc/cluster/NavigationCluster;IIFFIIIII)V" not in block:
                 failed = True
                 print("FAIL %s Lepp/ArHud lacks update(NavigationCluster, IIFFIIIII)V" % name)
+        gblock = added_class(text, "Lepp/Gate;", "epp/Gate.smali")
+        if gblock is None or ".method public static roundDistance(FI)F" not in gblock:
+            failed = True
+            print("FAIL %s delta has no Lepp/Gate roundDistance" % name)
+        else:
+            gate_blocks[name] = gblock
+        try:
+            hb = added_method(text, hud_sig)
+            hjoined = "\n".join(hb)
+            if hjoined.count("Lepp/Gate;->roundDistance(FI)F") != 1 or "updateTBTSubInfo2C" not in hjoined:
+                failed = True
+                print("FAIL %s %s does not round its distance" % (name, hud_sig))
+            else:
+                print("ok   %s rounds sendHudDist distance" % name)
+        except ValueError as e:
+            failed = True
+            print("FAIL %s added method %s: %s" % (name, hud_sig, e))
         try:
             mb = method_block(text, cls, key)
             joined = "\n".join(mb)
@@ -214,6 +299,11 @@ def main():
         print("FAIL DiPO and GPM Lepp/ArHud blocks differ")
     elif len(blocks) == 2:
         print("ok   DiPO and GPM Lepp/ArHud blocks match")
+    if len(gate_blocks) == 2 and gate_blocks["DiPO"] != gate_blocks["GPM"]:
+        failed = True
+        print("FAIL DiPO and GPM Lepp/Gate blocks differ")
+    elif len(gate_blocks) == 2:
+        print("ok   DiPO and GPM Lepp/Gate blocks match")
     return 1 if failed else 0
 
 

@@ -17,18 +17,19 @@ public final class ArHud {
 
     public static void update(NavigationCluster cluster, int type, int sideStreet, float direction, float distance,
             int distanceError, int combiSideStreet, int unit, int bar, int barError) {
+        float shown = distanceError == 0 ? Gate.roundDistance(distance, unit) : distance;
         if (type >= 64 && distanceError == 0) {
             float meters = meters(distance, unit);
             if (meters >= 0f && meters <= GUIDE_METERS) { // 0 m too: stock nav keeps the native symbol at the turn
                 int turn = convert(type, meters);
                 if (turn >= 0) {
-                    cluster.updateTBTInfo(turn >> 16, 0, (turn >> 4) & 0x1ff, distance, 0,
+                    cluster.updateTBTInfo(turn >> 16, 0, (turn >> 4) & 0x1ff, shown, 0,
                             combiSideStreet, unit, (turn & 0xf) * 10, 0);
                     return;
                 }
             }
         }
-        cluster.updateTBTInfo(type, sideStreet, direction, distance, distanceError,
+        cluster.updateTBTInfo(type, sideStreet, direction, shown, distanceError,
                 combiSideStreet, unit, bar, barError);
     }
 
