@@ -1,9 +1,7 @@
 package epp;
 
 import java.io.BufferedReader;
-import java.io.File;
 import java.io.FileReader;
-import java.io.FileOutputStream;
 
 /**
  * Turn-by-Turn Navigation Projection's settings, in each app it patches (DiPO, GPM, Navi). Read once, the first
@@ -22,7 +20,6 @@ public final class Gate {
     private static int ROUND_STEP = roundStep(read("tbt_round"));
     private static float OFFSET_M = offsetStep(read("tbt_offset"));
     private static boolean SIDES = "1".equals(read("tbt_sides"));
-    private static final String BAR_FILE = "/data/nemesis/epp/tbt/bar";
 
     private Gate() {}
 
@@ -86,56 +83,6 @@ public final class Gate {
     /** Offset first, then round (the distance shown and animated for a turn). */
     public static float adjustDistance(float distance, int unit) {
         return roundDistance(offsetDistance(distance, unit), unit);
-    }
-
-    /** Write the active AR bar for the navigation app's trap-frame overlay; bar 0 clears it. */
-    public static void publishBar(int bar) {
-        try {
-            File tmp = new File(BAR_FILE + ".tmp");
-            FileOutputStream f = new FileOutputStream(tmp);
-            try {
-                String s = bar + " " + (System.nanoTime() / 1000000L) + "\n";
-                f.write(s.getBytes("US-ASCII"));
-            } finally {
-                f.close();
-            }
-            tmp.setReadable(true, false);
-            if (!tmp.renameTo(new File(BAR_FILE))) {
-                FileOutputStream direct = new FileOutputStream(BAR_FILE);
-                try {
-                    direct.write((bar + " " + (System.nanoTime() / 1000000L) + "\n").getBytes("US-ASCII"));
-                } finally {
-                    direct.close();
-                }
-            }
-        } catch (Exception e) {
-            // no /data/nemesis/epp/tbt directory or an older install: the trap overlay is simply unavailable
-        }
-    }
-
-    /** Bar published by ArHud in the last 2.5 s, or -1 when inactive/stale. */
-    public static int barOverride() {
-        BufferedReader r = null;
-        try {
-            r = new BufferedReader(new FileReader(BAR_FILE));
-            String l = r.readLine();
-            if (l == null) return -1;
-            int sp = l.indexOf(' ');
-            if (sp < 0) return -1;
-            int bar = Integer.parseInt(l.substring(0, sp));
-            long at = Long.parseLong(l.substring(sp + 1).trim());
-            long now = System.nanoTime() / 1000000L;
-            if (bar <= 0 || now - at > 2500L || at - now > 2500L) return -1;
-            return bar;
-        } catch (Exception e) {
-            return -1;
-        } finally {
-            if (r != null)
-                try {
-                    r.close();
-                } catch (Exception e) {
-                }
-        }
     }
 
     private static int roundStep(String v) {

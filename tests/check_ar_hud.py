@@ -35,8 +35,8 @@ STATIC_CALL = "invoke-static/range {v0 .. v9}, Lepp/ArHud;->update(Lcom/hkmc/clu
 VIRTUAL_CALL_RE = re.compile(r"invoke-virtual/range \{v0 \.\. v9\}, Lcom/hkmc/cluster/NavigationCluster;->updateTBTInfo\(IIFFIIIII\)V")
 
 # Increment when native/ar/ArHud.java or native/gate/Gate.java changes; rebuild both delta N blocks with the NEMESIS porter.
-AR_HUD_SHA256 = "4aa05f332d1effe1cf3db67e421165b355716dd41e8929d82745efc5aaa77db7"
-GATE_SHA256 = "957a1929da073b7361f4c026d3f3083b2ad1545786352af2ad50a4c52a3db64f"
+AR_HUD_SHA256 = "7df3fe86b8b4b7f8edc7596caab1ae93c253e050da0d8f314bfdb917a28e184f"
+GATE_SHA256 = "78fca56b781f810b90bc7cf0dad6ebbe67c86397836a0e90d9bdd8d9d34dca4e"
 
 JAVA_STUB = """package com.hkmc.cluster;
 public class NavigationCluster {
@@ -374,11 +374,12 @@ def main():
             print("FAIL %s delta method block: %s" % (name, e))
 
     navi = (ROOT / "files/porter/delta/HKMC_Navi_ExSL.delta").read_text(encoding="utf-8")
-    if "N Lepp/Trap; epp/Trap.smali " not in navi or "Lepp/Trap;->update(Lcom/hkmc/cluster/NavigationCluster;Lcom/hkmc/cluster/NavigationCluster$NaviTbtTrapInfo;)V" not in navi:
+    # Trap frames carry the speed limit other apps send; re-sending Navi's cached one blanked it (1.4.0/1.4.1).
+    if "Lepp/Trap" in navi or "barOverride" in navi or "publishBar" in navi:
         failed = True
-        print("FAIL Navi delta lacks the trap-frame overlay wrapper")
+        print("FAIL Navi delta touches trap frames; they carry other apps' speed limits")
     else:
-        print("ok   Navi wraps trap frames with Lepp/Trap")
+        print("ok   Navi leaves trap frames alone")
 
     if len(blocks) == 2 and blocks["DiPO"] != blocks["GPM"]:
         failed = True

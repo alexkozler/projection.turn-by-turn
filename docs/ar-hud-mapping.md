@@ -280,6 +280,16 @@ overlaying only `barGraphLevel` while the ArHud bar lease is fresh and
 preserving the stock speed limit, units and warnings. The visible bar source
 still needs a drive confirmation.
 
+**Removed in 1.4.2.** The trap frame is one whole state shared by every sender, and
+the cluster keeps the last frame it got. Another app (a speed-limit feeder) sends
+its own trap frames with the road's limit. Navi's cached frame, re-sent every 2 s
+and on each bar change, carried Navi's own `speedLimit: 0`, so the 2026-12-22 drive
+lost the feeder's limit from the 457 m approach until the lease expired. The overlay
+could only keep the limit by merging every sender's frame, which no patched app sees.
+The cluster already draws the junction view's bar from `TBT_INFO` (seen on 1.3.x,
+before the overlay existed), so turn frames carry the bar and trap frames are left
+to whoever sends them.
+
 ## 9. 2026-12-21 drive capture
 
 Capture path: `/storage/usb0/NEMESIS-logs-20261221-151537` (11m23s,
@@ -325,7 +335,7 @@ Key observations:
 2. **Side streets**: done, section 6.2; `ArHud.sideStreets` plus the DiPO parser
    accumulation.
 3. **Distance offset**: done (`tbt_offset`, section 12).
-4. **Trap bar**: done (`epp/Trap`, section 12).
+4. **Trap bar**: added in 1.4.0 (`epp/Trap`, section 12), removed in 1.4.2 (section 8).
 5. **Rounding separation**: done; converted turn frames use the stock steps,
    not `tbt_round`.
 

@@ -47,7 +47,6 @@ public final class ArHud {
         int kind = type >= 64 && meters >= 0f && meters <= GUIDE_METERS ? kind(type) : -1;
         if (kind < 0) {
             float shown = meters >= 0f ? Gate.adjustDistance(distance, unit) : distance;
-            if (turnOn != null) Gate.publishBar(0);
             turnOn = null;
             if (meters >= 0f && (unit == 1 || unit == 2)) shown = tenths(shown);
             cluster.updateTBTInfo(type, sideStreet, direction, shown, distanceError, combiSideStreet, unit, bar,
@@ -59,7 +58,6 @@ public final class ArHud {
         int side = nativeType == 13 && Gate.sides() ? sideStreets(angle) : 0;
         int outBar = barFor(distance == 0f ? 0f : Math.max(0f, meters + Gate.offsetMeters()));
         float shown = step(Gate.offsetDistance(distance, unit), unit);
-        Gate.publishBar(outBar); // every phone update, sent or not: it keeps the trap overlay's lease fresh
         boolean sameTurn = cluster == turnOn && nativeType == lType && angle == lAngle && side == lSide;
         if (sameTurn && shown == lDistance && unit == lUnit && outBar == lBar && combiSideStreet == lCombi) return;
         if (!sameTurn)
