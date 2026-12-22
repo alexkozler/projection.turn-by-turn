@@ -31,7 +31,7 @@ TABLE = {
     0x05: ":ic_begin",
     0x06: ":ic_round",
     0x07: ":ic_round",
-    0x08: ":ic_exitr",
+    0x08: ":ic_offramp",  # no side: the driving side's exit
     0x09: ":ic_ramp",
     0x0A: ":ic_arrive",
     0x0B: ":ic_dest",
@@ -98,6 +98,64 @@ VECTORS = {
     0x34: 0x47,  # CHANGE_HIGHWAY_LEFT: slight left
     0x35: 0x42,  # CHANGE_HIGHWAY_RIGHT: slight right
 }
+
+
+# aheadIcon(maneuver type, driving side, junction type, exit angle) run end to end.  Driving side 1 is driving on the
+# left: U-turns loop right, side-less off-ramps leave left and roundabouts take the clockwise 0xc0 set, as stock DiPO.
+RUN_VECTORS = [
+    ((1, 0, 0, -90), 0x46), ((2, 0, 0, 90), 0x43), ((1, 1, 0, -90), 0x46), ((3, 1, 0, 0), 0x41),
+    ((4, 0, 0, 0), 0x48), ((4, 1, 0, 0), 0x49),
+    ((0x12, 0, 0, 0), 0x48), ((0x12, 1, 0, 0), 0x49), ((0x1A, 0, 0, 0), 0x48), ((0x1A, 1, 0, 0), 0x49),
+    ((0x08, 0, 0, 0), 0x51), ((0x08, 1, 0, 0), 0x52), ((0x17, 1, 0, 0), 0x51), ((0x16, 0, 0, 0), 0x52),
+    ((0x06, 0, 1, 0), 0x60), ((0x06, 1, 1, 0), 0xC0), ((0x1C, 0, 1, 90), 0x63), ((0x1C, 1, 1, 90), 0xC3),
+    ((0x1D, 1, 1, -90), 0xC9), ((0x1D, 1, 1, -120), 0xC8), ((0x1D, 1, 1, -30), 0xCB), ((0x1D, 1, 1, 180), 0xC6),
+    ((0x13, 0, 1, 0), 0x66), ((0x13, 1, 1, 0), 0xC6), ((1, 1, 1, -90), 0xC9),
+]
+
+
+def run_ahead(body, args):
+    """Execute the aheadIcon block: p0..p3 = args."""
+    code = [l.strip() for l in body[1:] if l.strip() and not l.strip().startswith(("#", ".registers", ".end method"))]
+    labels = {}
+    for i, l in enumerate(code):
+        if l.startswith(":") and l not in labels:
+            labels[l] = i
+    regs = {"p%d" % k: v for k, v in enumerate(args)}
+    pc = 0
+    for _ in range(500):
+        op = code[pc]
+        pc += 1
+        if op.startswith(":"):
+            continue
+        name, _, rest = op.partition(" ")
+        a = [x.strip() for x in rest.split(",")]
+        if name in ("const/4", "const/16"):
+            regs[a[0]] = int(a[1], 0)
+        elif name == "add-int/lit16":
+            regs[a[0]] = regs[a[1]] + int(a[2], 0)
+        elif name in ("if-eq", "if-ne", "if-lt", "if-ge", "if-gt", "if-le"):
+            x, y = regs[a[0]], regs[a[1]]
+            if {"if-eq": x == y, "if-ne": x != y, "if-lt": x < y, "if-ge": x >= y,
+                    "if-gt": x > y, "if-le": x <= y}[name]:
+                pc = labels[a[2]]
+        elif name in ("if-eqz", "if-nez"):
+            if (regs[a[0]] == 0) == (name == "if-eqz"):
+                pc = labels[a[1]]
+        elif name == "goto":
+            pc = labels[a[0]]
+        elif name == "sparse-switch":
+            i = labels[a[1]] + 2
+            while code[i] != ".end sparse-switch":
+                key, target = [x.strip() for x in code[i].split("->")]
+                if int(key, 0) == regs[a[0]]:
+                    pc = labels[target]
+                    break
+                i += 1
+        elif name == "return":
+            return regs[a[0]]
+        else:
+            raise ValueError("unmodelled instruction: " + op)
+    raise ValueError("no return")
 
 
 def simple_icons(lines):
@@ -279,6 +337,17 @@ def main():
                   % (mtype, mtype, label, got, want))
         else:
             print("ok   type %d (0x%02x) -> %s = 0x%02x" % (mtype, mtype, label, got))
+
+    for args, want in RUN_VECTORS:
+        try:
+            got = run_ahead(body, args)
+        except (ValueError, KeyError, IndexError) as e:
+            got = "error: %s" % e
+        if got != want:
+            failed = True
+            print("FAIL aheadIcon%s -> %s, want 0x%02x" % (args, got if isinstance(got, str) else hex(got), want))
+        else:
+            print("ok   aheadIcon%s -> 0x%02x" % (args, got))
     return 1 if failed else 0
 
 

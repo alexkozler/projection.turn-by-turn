@@ -558,7 +558,7 @@ A rawValue(II)F 49
         :rv_ft
     .end packed-switch
 .end method
-A aheadIcon(IIII)I 326
+A aheadIcon(IIII)I 343
 .method private static aheadIcon(IIII)I
     .registers 6
 
@@ -715,8 +715,19 @@ A aheadIcon(IIII)I 326
 
     return v0
 
+    # U-turn to the left (0x48), or to the right (0x49) when driving on the left
     :ic_uturn
+    if-nez p1, :ic_ur
+
     const/16 v0, 0x48
+
+    return v0
+
+    # an off-ramp with no side leaves on the driving side
+    :ic_offramp
+    if-nez p1, :ic_exitl
+
+    const/16 v0, 0x51
 
     return v0
 
@@ -830,6 +841,12 @@ A aheadIcon(IIII)I 326
     const/16 v0, 0x64
 
     :ic_rout
+    if-eqz p1, :ic_rret
+
+    # driving on the left: the clockwise set (0xc0 + the same exit), as stock DiPO picks it
+    add-int/lit16 v0, v0, 0x60
+
+    :ic_rret
     return v0
 
     :ic_types
@@ -837,7 +854,7 @@ A aheadIcon(IIII)I 326
         0x5 -> :ic_begin
         0x6 -> :ic_round
         0x7 -> :ic_round
-        0x8 -> :ic_exitr
+        0x8 -> :ic_offramp
         0x9 -> :ic_ramp
         0xa -> :ic_arrive
         0xb -> :ic_dest
