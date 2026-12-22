@@ -89,7 +89,11 @@ public final class Trap {
             } catch (InterruptedException e) {
                 return;
             }
-            tick();
+            try {
+                tick();
+            } catch (Exception e) {
+                // keep the worker alive across a transient binder failure
+            }
         }
     }
 

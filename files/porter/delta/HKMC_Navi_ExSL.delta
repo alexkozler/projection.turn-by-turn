@@ -1175,7 +1175,7 @@ N Lepp/Gate; epp/Gate.smali 1021
     return p0
 .end method
 D Lcom/mnsoft/navi/b/i;
-N Lepp/Trap; epp/Trap.smali 858
+N Lepp/Trap; epp/Trap.smali 862
 .class public final Lepp/Trap;
 .super Ljava/lang/Object;
 .source "Trap.java"
@@ -1484,23 +1484,23 @@ N Lepp/Trap; epp/Trap.smali 858
 .method private static tick()V
     .registers 31
 
-    .line 97
+    .line 101
     sget-object v1, Lepp/Trap;->LOCK:Ljava/lang/Object;
 
     monitor-enter v1
 
-    .line 98
+    .line 102
     :try_start_3
     sget-object v2, Lepp/Trap;->cluster:Lcom/hkmc/cluster/NavigationCluster;
 
     if-nez v2, :cond_9
 
-    .line 99
+    .line 103
     monitor-exit v1
 
     return-void
 
-    .line 100
+    .line 104
     :cond_9
     invoke-static {}, Lepp/Gate;->barOverride()I
 
@@ -1542,12 +1542,12 @@ N Lepp/Trap; epp/Trap.smali 858
 
     if-gez v0, :cond_bf
 
-    .line 102
+    .line 106
     sget v0, Lepp/Trap;->lastBar:I
 
     if-ltz v0, :cond_bd
 
-    .line 103
+    .line 107
     sget-boolean v0, Lepp/Trap;->legacy:Z
 
     if-eqz v0, :cond_ab
@@ -1556,19 +1556,19 @@ N Lepp/Trap; epp/Trap.smali 858
 
     if-eqz v0, :cond_ab
 
-    .line 104
+    .line 108
     sget-object v0, Lepp/Trap;->legacyArgs:[I
 
     aget v0, v0, v20
 
-    .line 105
+    .line 109
     sget-object v19, Lepp/Trap;->legacyArgs:[I
 
     sget v21, Lepp/Trap;->originalLegacyBar:I
 
     aput v21, v19, v20
 
-    .line 106
+    .line 110
     sget-object v19, Lepp/Trap;->legacyArgs:[I
 
     aget v18, v19, v18
@@ -1673,27 +1673,27 @@ N Lepp/Trap; epp/Trap.smali 858
 
     invoke-virtual/range {v2 .. v19}, Lcom/hkmc/cluster/NavigationCluster;->updateTBTTrapInfo(IIIIIIIIIIIIIIIII)V
 
-    .line 110
+    .line 114
     sget-object v2, Lepp/Trap;->legacyArgs:[I
 
     aput v0, v2, v20
 
     goto :goto_ba
 
-    .line 111
+    .line 115
     :cond_ab
     sget-object v0, Lepp/Trap;->info:Lcom/hkmc/cluster/NavigationCluster$NaviTbtTrapInfo;
 
     if-eqz v0, :cond_ba
 
-    .line 112
+    .line 116
     sget-object v0, Lepp/Trap;->info:Lcom/hkmc/cluster/NavigationCluster$NaviTbtTrapInfo;
 
     sget v3, Lepp/Trap;->originalBar:I
 
     iput v3, v0, Lcom/hkmc/cluster/NavigationCluster$NaviTbtTrapInfo;->barGraphLevel:I
 
-    .line 113
+    .line 117
     sget-object v0, Lepp/Trap;->info:Lcom/hkmc/cluster/NavigationCluster$NaviTbtTrapInfo;
 
     invoke-virtual {v2, v0}, Lcom/hkmc/cluster/NavigationCluster;->updateTBTTrapInfoNew(Lcom/hkmc/cluster/NavigationCluster$NaviTbtTrapInfo;)V
@@ -1702,22 +1702,22 @@ N Lepp/Trap; epp/Trap.smali 858
     :goto_ba
     const/4 v0, -0x1
 
-    .line 115
+    .line 119
     sput v0, Lepp/Trap;->lastBar:I
 
-    .line 117
+    .line 121
     :cond_bd
     monitor-exit v1
 
     return-void
 
-    .line 119
+    .line 123
     :cond_bf
     invoke-static {}, Lepp/Trap;->now()J
 
     move-result-wide v21
 
-    .line 120
+    .line 124
     sget v3, Lepp/Trap;->lastBar:I
 
     if-ne v0, v3, :cond_d3
@@ -1736,7 +1736,7 @@ N Lepp/Trap; epp/Trap.smali 858
 
     return-void
 
-    .line 121
+    .line 125
     :cond_d3
     sget-boolean v3, Lepp/Trap;->legacy:Z
 
@@ -1746,17 +1746,17 @@ N Lepp/Trap; epp/Trap.smali 858
 
     if-eqz v3, :cond_14a
 
-    .line 122
+    .line 126
     sget-object v3, Lepp/Trap;->legacyArgs:[I
 
     aget v23, v3, v20
 
-    .line 123
+    .line 127
     sget-object v3, Lepp/Trap;->legacyArgs:[I
 
     aput v0, v3, v20
 
-    .line 124
+    .line 128
     sget-object v3, Lepp/Trap;->legacyArgs:[I
 
     aget v3, v3, v18
@@ -1859,45 +1859,45 @@ N Lepp/Trap; epp/Trap.smali 858
 
     invoke-virtual/range {v2 .. v19}, Lcom/hkmc/cluster/NavigationCluster;->updateTBTTrapInfo(IIIIIIIIIIIIIIIII)V
 
-    .line 128
+    .line 132
     sget-object v2, Lepp/Trap;->legacyArgs:[I
 
     aput v23, v2, v20
 
     goto :goto_15d
 
-    .line 129
+    .line 133
     :cond_14a
     sget-object v3, Lepp/Trap;->info:Lcom/hkmc/cluster/NavigationCluster$NaviTbtTrapInfo;
 
     if-eqz v3, :cond_15d
 
-    .line 130
+    .line 134
     sget-object v3, Lepp/Trap;->info:Lcom/hkmc/cluster/NavigationCluster$NaviTbtTrapInfo;
 
     iput v0, v3, Lcom/hkmc/cluster/NavigationCluster$NaviTbtTrapInfo;->barGraphLevel:I
 
-    .line 131
+    .line 135
     sget-object v3, Lepp/Trap;->info:Lcom/hkmc/cluster/NavigationCluster$NaviTbtTrapInfo;
 
     invoke-virtual {v2, v3}, Lcom/hkmc/cluster/NavigationCluster;->updateTBTTrapInfoNew(Lcom/hkmc/cluster/NavigationCluster$NaviTbtTrapInfo;)V
 
-    .line 132
+    .line 136
     sget-object v2, Lepp/Trap;->info:Lcom/hkmc/cluster/NavigationCluster$NaviTbtTrapInfo;
 
     sget v3, Lepp/Trap;->originalBar:I
 
     iput v3, v2, Lcom/hkmc/cluster/NavigationCluster$NaviTbtTrapInfo;->barGraphLevel:I
 
-    .line 134
+    .line 138
     :cond_15d
     :goto_15d
     sput v0, Lepp/Trap;->lastBar:I
 
-    .line 135
+    .line 139
     sput-wide v21, Lepp/Trap;->lastSentAt:J
 
-    .line 136
+    .line 140
     monitor-exit v1
 
     return-void
@@ -1915,6 +1915,7 @@ N Lepp/Trap; epp/Trap.smali 858
 .method private static trapLoop()V
     .registers 2
 
+    :catch_0
     :goto_0
     const-wide/16 v0, 0xfa
 
@@ -1924,8 +1925,11 @@ N Lepp/Trap; epp/Trap.smali 858
     :try_end_5
     .catch Ljava/lang/InterruptedException; {:try_start_2 .. :try_end_5} :catch_9
 
-    .line 92
+    .line 93
+    :try_start_5
     invoke-static {}, Lepp/Trap;->tick()V
+    :try_end_8
+    .catch Ljava/lang/Exception; {:try_start_5 .. :try_end_8} :catch_0
 
     goto :goto_0
 
