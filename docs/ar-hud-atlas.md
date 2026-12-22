@@ -294,11 +294,34 @@ Read-only crawl of E: update packages and `C:/temp/hud-research/work`:
   itself is expected in encrypted `libExSLNavi.so`/JNI libraries, not readable
   smali/config. `ClusterService.updateNavigationTBTSubInfo2` is a no-op; active
   companion frames are `TBT_SUB_INFO` (`0x03`) and `TBT_SUB_INFO2C` (`0x02`).
+- **Correction / next extraction target:** `C:/temp/hud-research/system-work/extracted/`
+  is only a partial tree (`app/`, `bin/`, `etc/`, `framework/`, `onebin/`; no
+  `/lib` or full `/system`). The full decrypted image is
+  `C:/temp/hud-research/system-work/system.ext4` (~2 GB), and `filelist.tsv`
+  lists 363 `/lib` entries; `system.ext4` contains `libExSLNavi.so` /
+  `libExSLAndroidJNI.so` name references. The 13-byte
+  `navi_backup/HKMC_Navi.apk` is a placeholder/symlink, not the app. Route
+  planning should be in the full head-unit image plus `navi_backup` map data
+  and `sw_backup` route/guidance configs; extract the full `/lib`, `/bin`,
+  `/app`, `/onebin` and parse those before concluding route-planning data is
+  absent. Only the separate cluster/HUD MCU renderer is absent from E:.
 - **Open native target:** obtain plaintext `libExSLNavi.so`/JNI or its key;
   inspect `unit_positioninfoconfig.bin` numeric values and `TurnCodeAngle.bin`;
   test `TBT_SUB_INFO2C`/companion sequence on the car.
 
-## 11. Open questions / future work
+## 11. Lane guidance (P)
+
+Lane guidance is a separate active frame path from `TBT_INFO`:
+`NavigationCluster.updateLaneInfo(byte[])` → `IClusterService.updateNavigationLaneInfo`
+→ `NaviCluster.updateLaneInfo` → handler message `0x52` → TP packet
+`TP_TxHandleCon_H_UCLU_193`. Native map events `0x4F(0xF1)` / `0x17ef` feed it,
+and DiPO/GPM already build the raw lane frame (`applyLanes` / `sendLanes`).
+Projection captures contain 908 (`tbt-sides.log`) and 688 (`tbt-baseline.log`)
+`updateLaneInfo` log lines, so Apple Maps *does* push lane guidance too. The
+legacy `updateTPLaneInfo`/`sendTPLaneInfo` path is a dead stub in this build.
+Lane arrows are numeric/MCU-drawn icon codes, not bitmaps or the AR chevrons.
+
+## 12. Open questions / future work
 
 1. **Gradual turns / diagonal chevrons**: arrow codes include 22.5° and 337.5°
    gentle bends; current `ArHud.kind()` uses 45° buckets and leaves icon 86
