@@ -21,7 +21,7 @@ A [NEMESIS](https://github.com/xwtk/hmg_nemesis) package (`id=projection.turn-by
   the merge-text selection, including the CarPlay on-ramp and change-highway vectors.
 - `python3 tests/check_ar_hud.py`: runs `native/ar/ArHud.java` and `native/gate/Gate.java` against stubs for
   the AR HUD translation, side-street, distance-offset and distance-rounding vectors, and checks the DiPO/GPM
-  deltas and the Navi trap-frame overlay embed and call the helpers.
+  deltas embed and call the helpers, and that Navi leaves trap frames (speed limits) alone.
   `.github/workflows/turn-map.yml` runs both on pull requests and on pushes to `main`, `release/**` and `fix/**`.
 
 ## History

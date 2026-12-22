@@ -4,12 +4,11 @@
 # and the car's units.
 D=/data/nemesis/epp
 umask 022
-mkdir -p $D/switches $D/tbt || exit 1
-chmod 755 /data/nemesis $D $D/switches $D/tbt
-chown 1000:1000 $D/tbt || exit 1
-: > $D/tbt/bar || exit 1
-chown 1000:1000 $D/tbt/bar || exit 1
-chmod 644 $D/tbt/bar
+mkdir -p $D/switches || exit 1
+chmod 755 /data/nemesis $D $D/switches
+# 1.4.0/1.4.1's trap-bar lease: its overlay blanked other apps' speed limits and is gone
+rm -f $D/tbt/bar $D/tbt/bar.tmp
+rmdir $D/tbt 2>/dev/null
 # addsw <key> <text>
 addsw() {
     print -r -- "$2" > $D/switches/$1.new || return 1
