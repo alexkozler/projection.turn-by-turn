@@ -248,7 +248,57 @@ Next parked AR HUD test: confirm the three HUD settings, then send the full
 `TBT_INFO` + `0x12` + `0x4D` + `0x19` + `0x27` sequence above; then Kia nav in P
 as a control; then D/brake and rolling slowly if P stays silent.
 
-## 10. Open questions / future work
+Read-only HUD state is exposed through the USM binder service, not SQLite or the
+VehicleSettings DB. Derived from `IUSMService$Stub`/`USMService` smali (not yet
+run on the car):
+
+```sh
+adb shell service list | grep 'com.hkmc.micom'
+adb shell service call com.hkmc.micom.usm 308   # getHUD_Type
+adb shell service call com.hkmc.micom.usm 309   # getHUD_Enable (expect 1)
+adb shell service call com.hkmc.micom.usm 310   # getHUD_ModeStatus (expect 3 = AR)
+adb shell service call com.hkmc.micom.usm 314   # getHUD_TurnbyTurn (expect 1)
+```
+
+`HeadUpDisplayService` has no getter or `onBind` return; `VehicleSettingsDB`
+is the settings catalogue, not live HUD state. Avoid unknown `IClusterService`
+transactions; the parked frame set uses known txns 19, 18, 77, 25, 39.
+
+## 10. E: firmware/package crawl (2026-12-21)
+
+Read-only crawl of E: update packages and `C:/temp/hud-research/work`:
+
+- **No cluster/HUD/AR-HUD MCU firmware or glyph/animation pack exists in the
+  inspected E: packages.** `new_system_package...tar` contains the encrypted
+  head-unit MICOM (`enc_micom/us/cvev/enc_micom_sw.bin` and CA copy), kernel,
+  system, modem, GPS, FFU and VR payloads; its `update.info` has no cluster/HUD
+  target. Local `work/dec_micom_us.bin` is the decrypted head-unit MICOM, not a
+  cluster/HUD image. `new_extra_package...tar` is VR/TTS data only.
+- `E:/NEW_TarList.txt_encrypted` is single-byte XOR (`0x11`) and lists only
+  `navi_backup.tar1..9` plus `sw_backup.tar`.
+- `featurexml.cfg`'s `-` entry for the cluster regulation permission is a
+  removal/skip list item, not an enable flag.
+- **Map guidance assets (not AR HUD):** `VIT_NA_Rendering_{LATTE,MILK,MOCHA}.hafmma`
+  each hold 136 WebP images (35 day/night illustration pairs: 14 road/fork/
+  merge/curve scenes, 18 destination/waypoint scenes, 3 gantries) plus 66 alpha
+  masks; extracted under `%TEMP%/firmware-crawl/assets/rendering/`. No
+  animation-frame metadata. `VIT_NA_3D_MODEL_SYM.hafmma` holds 57
+  `lane_arrow_01..57.egs` models plus U-turn/pocket-line/non-arrow symbols; no
+  chevron/AR-HUD assets.
+- **Native nav:** readable smali/config exposes ADAS20 frame dispatch incl.
+  `TBT_SUB_INFO2C` (`message/a.b`), `ClusterAdvancedTBTSupport` region gates
+  in `oem_variant_resource.npkg` (NAM CVEV `No`, KOR `Yes`, EUR CV1 `No`/CV
+  `Yes`, AUS CV1 `Yes`), and turn-geometry keys in
+  `unit_positioninfoconfig.bin` (`DETECT_TURN_ANGLE_*`, `UTURN_*`,
+  `STRAIGHT_LINK_PATTERN_ANGLE`). The sideStreet/arrow/gradual-chevron logic
+  itself is expected in encrypted `libExSLNavi.so`/JNI libraries, not readable
+  smali/config. `ClusterService.updateNavigationTBTSubInfo2` is a no-op; active
+  companion frames are `TBT_SUB_INFO` (`0x03`) and `TBT_SUB_INFO2C` (`0x02`).
+- **Open native target:** obtain plaintext `libExSLNavi.so`/JNI or its key;
+  inspect `unit_positioninfoconfig.bin` numeric values and `TurnCodeAngle.bin`;
+  test `TBT_SUB_INFO2C`/companion sequence on the car.
+
+## 11. Open questions / future work
 
 1. **Gradual turns / diagonal chevrons**: arrow codes include 22.5° and 337.5°
    gentle bends; current `ArHud.kind()` uses 45° buckets and leaves icon 86
