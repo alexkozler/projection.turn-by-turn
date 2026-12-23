@@ -1,0 +1,35 @@
+# HYUNDAI.KOR.0000.V040.001.261103 (wp_daudioplus; projection.carplay-aa lists V039.001.260902 as the same Iap2ServerApp):
+# Iap2InitInformationMsg and its members are renamed there, so Learn cannot pair them. Its feature check is stock's step for step.
+C	Lcom/tcc/iap2server/Iap2InitInformationMsg;	Lcom/tcc/iap2server/c;
+M	Lcom/tcc/iap2server/Iap2InitInformationMsg;->checkSupportsFeatures()V	j
+M	Lcom/tcc/iap2server/Iap2InitInformationMsg;->iAP2UsedEAP:I	h
+M	Lcom/tcc/iap2server/Iap2InitInformationMsg;->checkProp(Ljava/lang/String;I)I	a
+M	Lcom/tcc/iap2server/Iap2InitInformationMsg;->iAP2UsedAppLaunch:I	i
+M	Lcom/tcc/iap2server/Iap2InitInformationMsg;->iAP2UsedBtConnection:I	j
+M	Lcom/tcc/iap2server/Iap2InitInformationMsg;->iAP2UsedDeviceNotification:I	k
+M	Lcom/tcc/iap2server/Iap2InitInformationMsg;->iAP2UsedLocationInformation:I	l
+M	Lcom/tcc/iap2server/Iap2InitInformationMsg;->iAP2UsedNowPlaying:I	m
+M	Lcom/tcc/iap2server/Iap2InitInformationMsg;->iAP2UsedPower:I	n
+M	Lcom/tcc/iap2server/Iap2InitInformationMsg;->iAP2UsedTelephony:I	o
+M	Lcom/tcc/iap2server/Iap2InitInformationMsg;->iAP2UsedVehicleStatus:I	p
+M	Lcom/tcc/iap2server/Iap2InitInformationMsg;->iAP2UsedVehicelInformation:I	q
+M	Lcom/tcc/iap2server/Iap2InitInformationMsg;->iAP2UsedHid:I	r
+M	Lcom/tcc/iap2server/Iap2InitInformationMsg;->iAP2UsedMediaLibrary:I	t
+M	Lcom/tcc/iap2server/Iap2InitInformationMsg;->iAP2UsedWifiInformation:I	v
+M	Lcom/tcc/iap2server/Iap2InitInformationMsg;->iAP2CommunicationsUsedCallControl:I	aR
+M	Lcom/tcc/iap2server/Iap2InitInformationMsg;->iAP2CommunicationsUsedListUpdate:I	aS
+M	Lcom/tcc/iap2server/Iap2InitInformationMsg;->iAP2LocationGPGGA:I	aH
+M	Lcom/tcc/iap2server/Iap2InitInformationMsg;->iAP2LocationGPRMC:I	aI
+M	Lcom/tcc/iap2server/Iap2InitInformationMsg;->iAP2LocationGPGSV:I	aJ
+M	Lcom/tcc/iap2server/Iap2InitInformationMsg;->iAP2LocationPASCD:I	aK
+M	Lcom/tcc/iap2server/Iap2InitInformationMsg;->iAP2LocationPAGCD:I	aL
+M	Lcom/tcc/iap2server/Iap2InitInformationMsg;->iAP2LocationPAACD:I	aM
+M	Lcom/tcc/iap2server/Iap2InitInformationMsg;->iAP2LocationGPHDT:I	aN
+M	Lcom/tcc/iap2server/Iap2InitInformationMsg;->iAP2UsedRouteGuidance:I	u
+M	Lcom/tcc/iap2server/Iap2InitInformationMsg;->iAP2UsedWirelessTransport:I	w
+M	Lcom/tcc/iap2server/Iap2InitInformationMsg;->checkCpI2cAddress()V	h
+M	Lcom/tcc/iap2server/Iap2InitInformationMsg;->getWithCarplay()Z	l
+M	Lcom/tcc/iap2server/Iap2InitInformationMsg;->iAP2UsedHidAssistiveTouch:I	s
+M	Lcom/tcc/iap2server/Iap2InitInformationMsg;->iAP2UsedBluetoothTransport:I	C
+M	Lcom/tcc/iap2server/Iap2InitInformationMsg;->iAP2UsedLegacyBtKeyExchange:I	A
+M	Lcom/tcc/iap2server/Iap2InitInformationMsg;->getStepOfSpec()I	i
