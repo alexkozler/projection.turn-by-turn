@@ -1,4 +1,4 @@
-# HYUNDAI.KOR.0000.V040.001.261103 (wp_daudioplus; projection.carplay-aa lists V039.001.260902 as the same Iap2ServerApp):
+# HYUNDAI.KOR.0000.V040.001.261103 (wp_daudioplus). V039.001.260902 has the usual names and does not need this.
 # Iap2InitInformationMsg and its members are renamed there, so Learn cannot pair them. Its feature check is stock's step for step.
 C	Lcom/tcc/iap2server/Iap2InitInformationMsg;	Lcom/tcc/iap2server/c;
 M	Lcom/tcc/iap2server/Iap2InitInformationMsg;->checkSupportsFeatures()V	j
