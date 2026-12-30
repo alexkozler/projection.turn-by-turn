@@ -391,7 +391,19 @@ def main():
             failed = True
             print("FAIL %s added method %s: %s" % (name, hud_sig, e))
         try:
-            mb = method_block(text, cls, key)
+            gb = [l.strip() for l in added_method(text, "A gpsBearing()F") if l.strip()]
+            north = ["const v1, 0x43b22000", "cmpl-float v1, v0, v1", "if-ltz v1, :gb_ok",  # 356.25f
+                     "const/4 v0, 0x0", ":gb_ok", "return v0"]
+            if not any(gb[i:i + len(north)] == north for i in range(len(gb))) or gb[-1] != ".end method":
+                failed = True
+                print("FAIL %s gpsBearing does not send 356.25 degrees and up as north" % name)
+            else:
+                print("ok   %s gpsBearing stays within the cluster's 0..47 heading steps" % name)
+        except ValueError as e:
+            failed = True
+            print("FAIL %s added method gpsBearing: %s" % (name, e))
+        try:
+            mb =method_block(text, cls, key)
             joined = "\n".join(mb)
             got = joined.count(STATIC_CALL)
             if got != calls:

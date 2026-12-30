@@ -902,9 +902,65 @@ A aheadIcon(IIII)I 343
         0x35 -> :ic_keepr
     .end sparse-switch
 .end method
-A clearRoute()V 58
+A gpsBearing()F 55
+.method private gpsBearing()F
+    .registers 3
+
+    :try_start_gb
+    iget-object v0, p0, Lcom/daudio/app/dipo/e/u;->mContext:Landroid/content/Context;
+
+    if-eqz v0, :gb_none
+
+    const-string v1, "location"
+
+    invoke-virtual {v0, v1}, Landroid/content/Context;->getSystemService(Ljava/lang/String;)Ljava/lang/Object;
+
+    move-result-object v0
+
+    check-cast v0, Landroid/location/LocationManager;
+
+    if-eqz v0, :gb_none
+
+    const-string v1, "gps"
+
+    invoke-virtual {v0, v1}, Landroid/location/LocationManager;->getLastKnownLocation(Ljava/lang/String;)Landroid/location/Location;
+
+    move-result-object v0
+
+    if-eqz v0, :gb_none
+
+    invoke-virtual {v0}, Landroid/location/Location;->hasBearing()Z
+
+    move-result v1
+
+    if-eqz v1, :gb_none
+
+    invoke-virtual {v0}, Landroid/location/Location;->getBearing()F
+
+    move-result v0
+
+    # 356.25 and up is north: the cluster service would round it to step 48, and Kia's navigation only sends 0 to 47
+    const v1, 0x43b22000
+
+    cmpl-float v1, v0, v1
+
+    if-ltz v1, :gb_ok
+
+    const/4 v0, 0x0
+
+    :gb_ok
+    return v0
+    :try_end_gb
+    .catch Ljava/lang/Throwable; {:try_start_gb .. :try_end_gb} :gb_none
+
+    :gb_none
+    const/high16 v0, -0x40800000
+
+    return v0
+.end method
+A clearRoute()V 71
 .method private clearRoute()V
-    .registers 12
+    .registers 13
 
     iget-object v0, p0, Lcom/daudio/app/dipo/e/u;->Ak:Lcom/hkmc/cluster/NavigationCluster;
 
@@ -913,6 +969,10 @@ A clearRoute()V 58
     const-string v1, ""
 
     invoke-direct {p0, v1}, Lcom/daudio/app/dipo/e/u;->aP(Ljava/lang/String;)V
+
+    invoke-direct {p0}, Lcom/daudio/app/dipo/e/u;->gpsBearing()F
+
+    move-result v11
 
     const/16 v1, 0x8
 
@@ -952,6 +1012,15 @@ A clearRoute()V 58
 
     const/4 v9, -0x1
 
+    cmpl-float v10, v11, v8
+
+    if-ltz v10, :clr_nodir2
+
+    move v8, v11
+
+    const/4 v9, 0x0
+
+    :clr_nodir2
     const/4 v10, 0x0
 
     invoke-static/range {v0 .. v10}, Lepp/ArHud;->subInfo(Lcom/hkmc/cluster/NavigationCluster;FIIIIIIFII)V
@@ -4702,6 +4771,10 @@ D Lcom/daudio/app/dipo/e/c;
 D Lcom/daudio/app/dipo/e/u;
 D Lcom/daudio/app/dipo/e/v;
 D Lcom/daudio/app/dipo/service/DipoService;
+R Landroid/content/Context; getSystemService(Ljava/lang/String;)Ljava/lang/Object;
+R Landroid/location/Location; getBearing()F
+R Landroid/location/Location; hasBearing()Z
+R Landroid/location/LocationManager; getLastKnownLocation(Ljava/lang/String;)Landroid/location/Location;
 R Landroid/text/format/DateFormat; is24HourFormat(Landroid/content/Context;)Z
 R Landroid/util/Log; i(Ljava/lang/String;Ljava/lang/String;)I
 R Lcom/daudio/app/dipo/a/a; i(Ljava/lang/String;Ljava/lang/String;)V
@@ -4729,6 +4802,7 @@ R Lcom/daudio/app/dipo/e/u; clearHudExtras()V
 R Lcom/daudio/app/dipo/e/u; clearLanes()V
 R Lcom/daudio/app/dipo/e/u; clearRoute()V
 R Lcom/daudio/app/dipo/e/u; flushLanes()V
+R Lcom/daudio/app/dipo/e/u; gpsBearing()F
 R Lcom/daudio/app/dipo/e/u; hudIcon(I)I
 R Lcom/daudio/app/dipo/e/u; hudName(Lcom/daudio/app/dipo/e/v;)Ljava/lang/String;
 R Lcom/daudio/app/dipo/e/u; laneIcon(I)I
