@@ -10,7 +10,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Check the DiPO maneuver-to-arrow table and AR HUD translation
+      - name: Check the DiPO maneuver-to-arrow table, AR HUD translation and that no other package is needed
         run: |
           python3 tests/check_turn_map.py
           python3 tests/check_ar_hud.py
+          python3 tests/check_standalone.py

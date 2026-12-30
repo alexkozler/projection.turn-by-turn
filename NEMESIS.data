@@ -4,25 +4,27 @@ id=projection.turn-by-turn
 name=Turn-by-Turn Navigation Projection
 favicon=files/icon.png
 type=application
-package-version=1.4.7
+package-version=1.4.8
 short-desc="CarPlay and Android Auto directions on the cluster and HUD."
 detailed-desc="Turn-by-Turn Navigation Projection:
 - Turn, distance, lanes and arrival on cluster and HUD
 - Optional -50/-25/+25/+50 ft turn distance offset
-- From CarPlay and Android Auto navigation
-Needs Wireless CarPlay and Improved Android Auto."
-changelog="The compass keeps your heading when phone guidance ends"
+- From CarPlay and Android Auto navigation"
+changelog="Works without Wireless CarPlay and Improved Android Auto"
 os=any
 models=any
-depends=usb-handler@>=1.17.2,projection.carplay-aa@>=1.0.0,!enhanced.projection@<=3.99
+depends=usb-handler@>=1.17.2,!enhanced.projection@<=3.99
 preinstall=scripts/pre.sh
 postinstall=scripts/post.sh
 postuninstall=scripts/postun.sh
 
-; Enhanced Phone Projection 3.1.2's turn-by-turn edits. Its dex patches port on projection.carplay-aa's output and
-; edit none of the methods it edits; they read e/u.mSess, which projection.carplay-aa adds. The one shared stock
-; method (DiPO e/e.handleMessage) stays with projection.carplay-aa: the lane call it had is made at the end of
+; Enhanced Phone Projection 3.1.2's turn-by-turn edits. projection.carplay-aa is optional: the dex patches port on the
+; stock apps or on its output, in either order, and edit none of the methods it edits. The one shared stock method
+; (DiPO e/e.handleMessage) stays with projection.carplay-aa: the lane call it had is made at the end of
 ; e/u.e(Object), its only caller's call, instead.
+; Late route and lane messages must not take the cluster after a session ends: e/u.sessUp reads e/u.mSess, which
+;   projection.carplay-aa adds (by reflection, so it may be absent), else the stock DiPO state (DipoService.af:
+;   0 no phone, 5 ended). tests/check_standalone.py fails when a pack uses something only another package adds.
 ; Android Auto roundabouts (GPM setRoundAboutDisplayType): exits that drew 0x67 / 0x6a / 0xc7 / 0xca (no such icon, a
 ;   spinner) draw 0x68 / 0x6b / 0xc8 / 0xcb, as CarPlay does. Switch tbt_roundabouts (0 the car, 1 anticlockwise,
 ;   2 clockwise; the car: clockwise on an Australian head unit, d.isAU) picks the icon set through epp/Gate.cw, which

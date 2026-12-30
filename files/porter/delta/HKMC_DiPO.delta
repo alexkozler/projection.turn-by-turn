@@ -73,11 +73,12 @@ return-void
 H 46 46 44 48 3ccd277116bf6676 2
 if-nez v3, :route_live
 iget-boolean v3, p0, Lcom/daudio/app/dipo/e/u;->mNavOn:Z
-H 47 47 45 49 623739dd71d0c257 10
+H 47 47 45 49 623739dd71d0c257 11
 invoke-virtual {p0}, Lcom/daudio/app/dipo/e/u;->nS()V
 goto 11
 :route_live
-iget-boolean v3, p0, Lcom/daudio/app/dipo/e/u;->mSess:Z
+invoke-direct {p0}, Lcom/daudio/app/dipo/e/u;->sessUp()Z
+move-result v3
 if-eqz v3, 11
 iget-boolean v3, p0, Lcom/daudio/app/dipo/e/u;->mNavOn:Z
 if-nez v3, :route_claimed
@@ -1886,7 +1887,62 @@ A laneOne(Lcom/tcc/iap2/Iap2NotiMsg$Iap2ObjGroup;)[I 167
     :one_done
     return-object v0
 .end method
-A applyLanes(Ljava/lang/Object;)V 275
+A sessUp()Z 54
+.method private sessUp()Z
+    .registers 4
+
+    # projection.carplay-aa's flag when it is installed: it also covers wireless and the Android Auto question.
+    :try_start
+    const-class v0, Lcom/daudio/app/dipo/e/u;
+
+    const-string v1, "mSess"
+
+    invoke-virtual {v0, v1}, Ljava/lang/Class;->getDeclaredField(Ljava/lang/String;)Ljava/lang/reflect/Field;
+
+    move-result-object v0
+
+    const/4 v1, 0x1
+
+    invoke-virtual {v0, v1}, Ljava/lang/reflect/Field;->setAccessible(Z)V
+
+    invoke-virtual {v0, p0}, Ljava/lang/reflect/Field;->getBoolean(Ljava/lang/Object;)Z
+
+    move-result v0
+    :try_end
+    .catch Ljava/lang/Exception; {:try_start .. :try_end} :stock
+
+    return v0
+
+    # Else the stock state: 0 no phone, 1 iAP2, 2 session set up, 3 started, 4 on, 5 ended.
+    :stock
+    move-exception v0
+
+    invoke-static {}, Lcom/daudio/app/dipo/service/DipoService;->bC()Lcom/daudio/app/dipo/service/DipoService;
+
+    move-result-object v0
+
+    if-eqz v0, :no
+
+    invoke-virtual {v0}, Lcom/daudio/app/dipo/service/DipoService;->eppState()I
+
+    move-result v0
+
+    if-eqz v0, :no
+
+    const/4 v1, 0x5
+
+    if-eq v0, v1, :no
+
+    const/4 v0, 0x1
+
+    return v0
+
+    :no
+    const/4 v0, 0x0
+
+    return v0
+.end method
+A applyLanes(Ljava/lang/Object;)V 277
 .method public static applyLanes(Ljava/lang/Object;)V
     .registers 16
 
@@ -1903,7 +1959,9 @@ A applyLanes(Ljava/lang/Object;)V 275
     return-void
 
     :al_have
-    iget-boolean v1, v0, Lcom/daudio/app/dipo/e/u;->mSess:Z
+    invoke-direct {v0}, Lcom/daudio/app/dipo/e/u;->sessUp()Z
+
+    move-result v1
 
     if-nez v1, :al_live
 
@@ -2509,6 +2567,16 @@ K jw()Z
 M a5cdbb9f10a41074 0 1
 H 5 6 3 8 86a405feddebf5ca 1
 const/16 v2, 0x0
+E
+C Lcom/daudio/app/dipo/service/DipoService;
+A eppState()I 7
+.method public final eppState()I
+    .registers 2
+
+    iget v0, p0, Lcom/daudio/app/dipo/service/DipoService;->hc:I
+
+    return v0
+.end method
 E
 N Lepp/Gate; epp/Gate.smali 594
 .class public final Lepp/Gate;
@@ -4812,7 +4880,6 @@ R Lcom/daudio/app/dipo/e/u; mHudNext:I
 R Lcom/daudio/app/dipo/e/u; mHudRoad:Ljava/lang/String;
 R Lcom/daudio/app/dipo/e/u; mHudType:I
 R Lcom/daudio/app/dipo/e/u; mNavOn:Z
-R Lcom/daudio/app/dipo/e/u; mSess:Z
 R Lcom/daudio/app/dipo/e/u; nR()V
 R Lcom/daudio/app/dipo/e/u; nS()V
 R Lcom/daudio/app/dipo/e/u; noteLanes(Lcom/daudio/app/dipo/e/c;)V
@@ -4827,6 +4894,7 @@ R Lcom/daudio/app/dipo/e/u; sendHud(ILjava/lang/Integer;Lcom/daudio/app/dipo/e/c
 R Lcom/daudio/app/dipo/e/u; sendHudBlank()V
 R Lcom/daudio/app/dipo/e/u; sendHudDist(FI)V
 R Lcom/daudio/app/dipo/e/u; sendTrip(Lcom/daudio/app/dipo/e/c;)V
+R Lcom/daudio/app/dipo/e/u; sessUp()Z
 R Lcom/daudio/app/dipo/e/v; DL:Ljava/lang/String;
 R Lcom/daudio/app/dipo/e/v; DO:I
 R Lcom/daudio/app/dipo/e/v; DS:I
@@ -4843,6 +4911,8 @@ R Lcom/daudio/app/dipo/e/v; eppRemember(Lcom/daudio/app/dipo/e/v;)I
 R Lcom/daudio/app/dipo/e/v; f(Lcom/daudio/app/dipo/e/v;)I
 R Lcom/daudio/app/dipo/service/DipoService; bC()Lcom/daudio/app/dipo/service/DipoService;
 R Lcom/daudio/app/dipo/service/DipoService; eE()Z
+R Lcom/daudio/app/dipo/service/DipoService; eppState()I
+R Lcom/daudio/app/dipo/service/DipoService; hc:I
 R Lcom/hkmc/cluster/NavigationCluster; updateLaneInfo([B)V
 R Lcom/hkmc/cluster/NavigationCluster; updateTBTInfo(IIFFIIIII)V
 R Lcom/hkmc/cluster/NavigationCluster; updateTBTSubInfo(FIIIIIIFII)V
@@ -4909,6 +4979,7 @@ R Ljava/io/FileOutputStream; <init>(Ljava/lang/String;)V
 R Ljava/io/FileOutputStream; close()V
 R Ljava/io/FileOutputStream; write([B)V
 R Ljava/io/FileReader; <init>(Ljava/lang/String;)V
+R Ljava/lang/Class; getDeclaredField(Ljava/lang/String;)Ljava/lang/reflect/Field;
 R Ljava/lang/Float; isInfinite(F)Z
 R Ljava/lang/Float; isNaN(F)Z
 R Ljava/lang/Integer; parseInt(Ljava/lang/String;)I
@@ -4938,6 +5009,8 @@ R Ljava/lang/StringBuilder; append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 R Ljava/lang/StringBuilder; append(Z)Ljava/lang/StringBuilder;
 R Ljava/lang/StringBuilder; toString()Ljava/lang/String;
 R Ljava/lang/System; nanoTime()J
+R Ljava/lang/reflect/Field; getBoolean(Ljava/lang/Object;)Z
+R Ljava/lang/reflect/Field; setAccessible(Z)V
 R Ljava/util/Arrays; fill([II)V
 R Ljava/util/Arrays; toString([I)Ljava/lang/String;
 R Ljava/util/Calendar; add(II)V
