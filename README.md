@@ -24,7 +24,9 @@ A [NEMESIS](https://github.com/xwtk/hmg_nemesis) package (`id=projection.turn-by
 - `python3 tests/check_ar_hud.py`: runs `native/ar/ArHud.java` and `native/gate/Gate.java` against stubs for
   the AR HUD translation, side-street, distance-offset and distance-rounding vectors, and checks the DiPO/GPM
   deltas embed and call the helpers, and that Navi leaves trap frames (speed limits) alone.
-  `.github/workflows/turn-map.yml` runs both on pull requests and on pushes to `main`, `release/**` and `fix/**`.
+- `python3 tests/check_standalone.py`: checks that the packs use only what the stock apps have or they add themselves, so
+  the package works without projection.carplay-aa.
+  `.github/workflows/turn-map.yml` runs these three on pull requests and on pushes to `main`, `release/**` and `fix/**`.
 - `python3 -I tests/check_bar.py <host lp-bar> <automotive-service.odex>...`: applies the distance bar patch to real
   firmware files, checks that nothing else in them changes and runs the two patched methods in a small interpreter. It
   needs the firmware, so it does not run on GitHub. Host build: `cc -O2 -Wall -Wextra -o lp-bar.host native/bar/bar.c`.
