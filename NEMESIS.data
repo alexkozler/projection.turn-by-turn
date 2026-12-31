@@ -4,13 +4,13 @@ id=projection.turn-by-turn
 name=Turn-by-Turn Navigation Projection
 favicon=files/icon.png
 type=application
-package-version=1.4.8
+package-version=1.4.9
 short-desc="CarPlay and Android Auto directions on the cluster and HUD."
 detailed-desc="Turn-by-Turn Navigation Projection:
 - Turn, distance, lanes and arrival on cluster and HUD
 - Optional -50/-25/+25/+50 ft turn distance offset
 - From CarPlay and Android Auto navigation"
-changelog="Works without Wireless CarPlay and Improved Android Auto"
+changelog="Installs on the 251120 firmware too (USA and Canada)"
 os=any
 models=any
 depends=usb-handler@>=1.17.2,!enhanced.projection@<=3.99
