@@ -10,7 +10,7 @@ detailed-desc="Turn-by-Turn Navigation Projection:
 - Turn, distance, lanes and arrival on cluster and HUD
 - Optional -50/-25/+25/+50 ft turn distance offset
 - From CarPlay and Android Auto navigation"
-changelog="Installs on the 251120 firmware too (USA and Canada)"
+changelog="Installs on the 251120 firmware too (USA, Canada, Indonesia)"
 os=any
 models=any
 depends=usb-handler@>=1.17.2,!enhanced.projection@<=3.99
