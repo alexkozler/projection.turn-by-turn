@@ -10,7 +10,7 @@ detailed-desc="Turn-by-Turn Navigation Projection:
 - Turn, distance, lanes and arrival on cluster and HUD
 - Optional -50/-25/+25/+50 ft turn distance offset
 - From CarPlay and Android Auto navigation"
-changelog="Android Auto: asks for at least 1.7, keeps a newer version"
+changelog="Keeps a newer Android Auto version set by another package"
 os=any
 models=any
 depends=usb-handler@>=1.17.2,!enhanced.projection@<=3.99
@@ -78,7 +78,7 @@ postuninstall=scripts/postun.sh
 ; calls are in the delta for builds the overrides don't cover. Nav.smali is Nav.java built as the Gate's is (javac --release 8, d8
 ; --release --min-api 17, baksmali -a 17).
 ; Native sources: projection.carplay-aa/native/livepatch (recv: the Android Auto navigation bridge). The phone sends the route only
-;   to a car that asks for Android Auto 1.6 or newer; the factory asks for 1.4. recv raises that to 1.7 and leaves a newer version,
+;   to a car that asks for Android Auto 1.6 or newer; the factory asks for 1.4. recv raises that to 1.6 and leaves a newer version,
 ;   such as projection.carplay-aa's, alone.
 [patch.1]
 target=/system/app/HKMC_DiPO.odex
