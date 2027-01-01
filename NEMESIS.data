@@ -4,13 +4,13 @@ id=projection.turn-by-turn
 name=Turn-by-Turn Navigation Projection
 favicon=files/icon.png
 type=application
-package-version=1.4.8
+package-version=1.4.10
 short-desc="CarPlay and Android Auto directions on the cluster and HUD."
 detailed-desc="Turn-by-Turn Navigation Projection:
 - Turn, distance, lanes and arrival on cluster and HUD
 - Optional -50/-25/+25/+50 ft turn distance offset
 - From CarPlay and Android Auto navigation"
-changelog="Works without Wireless CarPlay and Improved Android Auto"
+changelog="Android Auto: asks for at least 1.7, keeps a newer version"
 os=any
 models=any
 depends=usb-handler@>=1.17.2,!enhanced.projection@<=3.99
@@ -77,7 +77,9 @@ postuninstall=scripts/postun.sh
 ; the status and the uptime of the last trip). epp.Nav is added to HKMC_GPM and read by reflection; nothing else uses it. The same
 ; calls are in the delta for builds the overrides don't cover. Nav.smali is Nav.java built as the Gate's is (javac --release 8, d8
 ; --release --min-api 17, baksmali -a 17).
-; Native sources: projection.carplay-aa/native/livepatch (recv: the Android Auto navigation bridge).
+; Native sources: projection.carplay-aa/native/livepatch (recv: the Android Auto navigation bridge). The phone sends the route only
+;   to a car that asks for Android Auto 1.6 or newer; the factory asks for 1.4. recv raises that to 1.7 and leaves a newer version,
+;   such as projection.carplay-aa's, alone.
 [patch.1]
 target=/system/app/HKMC_DiPO.odex
 engine=dex
